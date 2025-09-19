@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Cart on Inclined Plane - Velocity Simulation</title>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box}
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px
+        }
+        .container {
+            background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:30px;
+            max-width:1400px;width:100%;
+        }
+        h1 {text-align:center;color:#333;margin-bottom:10px;font-size:28px}
+        .subtitle {text-align:center;color:#666;margin-bottom:20px;font-size:14px}
+        .panel {background:#f8f9fa;border-radius:15px;padding:20px;position:relative;margin-bottom:20px}
+        .panel-title {font-size:16px;font-weight:600;color:#333;margin-bottom:15px;display:flex;align-items:center;gap:10px}
+        .indicator {width:10px;height:10px;border-radius:50%;animation:pulse 2s infinite}
+        .indicator-green {background:#4CAF50}
+        .indicator-red {background:#ff6b6b}
+        @keyframes pulse {0%,100%{opacity:1}50%{opacity:.5}}
+        canvas {width:100%;height:100%;border-radius:10px}
+        .physics-canvas-container {width:100%;height:250px;position:relative;background:#fff;border-radius:10px}
+        .graph-canvas-container {width:100%;height:350px;position:relative;background:#fff;border-radius:10px}
+        .controls-stats-container {display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:20px}
+        @media (max-width:968px){.controls-stats-container{grid-template-columns:1fr}}
+        .controls {background:#f8f9fa;border-radius:15px;padding:20px}
+        .control-row {display:flex;align-items:center;gap:15px;margin-bottom:15px}
+        .control-row:last-child {margin-bottom:0}
+        .control-label {flex:0 0 140px;font-size:14px;color:#555}
+        .slider-container {flex:1;display:flex;align-items:center;gap:10px}
+        input[type="range"] {flex:1;height:6px;background:#ddd;border-radius:3px;outline:none;-webkit-appearance:none}
+        input[type="range"]::-webkit-slider-thumb {-webkit-appearance:none;appearance:none;width:18px;height:18px;background:#667eea;border-radius:50%;cursor:pointer;transition:transform .2s}
+        input[type="range"]::-webkit-slider-thumb:hover {transform:scale(1.2)}
+        input[type="range"]::-moz-range-thumb {width:18px;height:18px;background:#667eea;border-radius:50%;cursor:pointer;border:none;transition:transform .2s}
+        input[type="range"]::-moz-range-thumb:hover {transform:scale(1.2)}
+        .value-display {background:#fff;padding:5px 10px;border-radius:8px;font-size:14px;font-weight:600;color:#667eea;min-width:60px;text-align:center}
+        .button-group {display:flex;gap:10px;margin-top:20px}
+        button {flex:1;padding:12px 24px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;transition:all .3s}
+        .btn-primary {background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff}
+        .btn-primary:hover {transform:translateY(-2px);box-shadow:0 10px 20px rgba(102,126,234,.4)}
+        .btn-secondary {background:#e9ecef;color:#495057}
+        .btn-secondary:hover {background:#dee2e6}
+        .stats-panel {background:#f8f9fa;border-radius:15px;padding:20px}
+        .stats-grid {display:grid;grid-template-columns:1fr;gap:15px}
+        .stat-card {background:#fff;border-radius:10px;padding:15px;text-align:center;border:2px solid #e9ecef}
+        .stat-label {font-size:12px;color:#666;margin-bottom:5px}
+        .stat-value {font-size:24px;font-weight:bold;color:#333}
+        .stat-unit {font-size:12px;color:#999;margin-left:2px}
+        .info-box {background:#e3f2fd;border-left:4px solid #2196F3;padding:15px;border-radius:8px;margin-top:10px;color:#1565C0;font-size:14px}
+        .velocity-arrow {position:absolute;bottom:10px;right:10px;background:rgba(255,255,255,.9);padding:5px 10px;border-radius:5px;font-size:12px;color:#333;font-weight:600}
+        input[type="checkbox"] {width:18px;height:18px;cursor:pointer}
+        .inline {display:flex;align-items:center;gap:10px}
+        .tiny {font-size:12px;color:#666}
+        .text-input {width:80px;padding:6px 8px;border:1px solid #dadada;border-radius:8px;font-weight:600}
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Cart on Inclined Plane Simulation</h1>
+    <p class="subtitle">Visualize how velocity changes as a cart rolls down an incline</p>
+
+    <!-- Physical Simulation Panel -->
+    <div class="panel">
+        <div class="panel-title">
+            <div class="indicator indicator-green"></div>
+            Physical Simulation
+        </div>
+        <div class="physics-canvas-container">
+            <canvas id="physicsCanvas"></canvas>
+            <div class="velocity-arrow" id="velocityIndicator">v = 0.0 m/s</div>
+        </div>
+    </div>
+
+    <!-- Velocity-Time Graph Panel -->
+    <div class="panel">
+        <div class="panel-title">
+            <div class="indicator indicator-red"></div>
+            Velocity-Time Graph
+        </div>
+        <div class="graph-canvas-container">
+            <canvas id="graphCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Controls and Stats -->
+    <div class="controls-stats-container">
+        <div class="controls">
+            <div class="control-row">
+                <label class="control-label">Incline Angle:</label>
+                <div class="slider-container">
+                    <input type="range" id="angleSlider" min="10" max="45" value="30" step="1">
+                    <span class="value-display" id="angleValue">30°</span>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label class="control-label">Friction (μ):</label>
+                <div class="slider-container">
+                    <input type="range" id="frictionSlider" min="0" max="0.3" value="0" step="0.01">
+                    <span class="value-display" id="frictionValue">0.00</span>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label class="control-label">Cart Mass:</label>
+                <div class="slider-container">
+                    <input type="range" id="massSlider" min="0.5" max="5" value="2" step="0.5">
+                    <span class="value-display" id="massValue">2.0 kg</span>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label class="control-label">Bottom Behavior:</label>
+                <div class="inline">
+                    <select id="bottomMode" class="text-input" style="width:130px">
+                        <option value="stop">Stop</option>
+                        <option value="bounce" selected>Bounce</option>
+                    </select>
+                    <label class="inline tiny">
+                        <input type="checkbox" id="energyLossToggle">
+                        <span id="energyLossLabel">No energy loss</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label class="control-label">Show Forces:</label>
+                <div class="inline tiny">
+                    <label class="inline"><input type="checkbox" id="showWeight" checked> mg</label>
+                    <label class="inline"><input type="checkbox" id="showNormal" checked> N</label>
+                    <label class="inline"><input type="checkbox" id="showFriction" checked> μN</label>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <label class="control-label">Graph Scaling:</label>
+                <div class="inline tiny" style="flex-wrap:wrap;gap:12px">
+                    <label class="inline">
+                        <input type="checkbox" id="dynamicScaleToggle">
+                        Dynamic Scaling (follow movement)
+                    </label>
+                    <span class="inline">
+                        X max (s): <input id="xMaxInput" type="number" class="text-input" value="20" min="1" step="1">
+                    </span>
+                    <span class="inline">
+                        Y max (m/s): <input id="yMaxInput" type="number" class="text-input" value="10" min="1" step="0.5">
+                    </span>
+                    <span class="tiny">Ranges are locked when simulation is running to maintain consistent visual gradients.</span>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" id="startBtn">Start</button>
+                <button class="btn-secondary" id="pauseBtn">Pause</button>
+                <button class="btn-secondary" id="resetBtn">Reset</button>
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <h3 style="font-size:16px;margin-bottom:15px;color:#333;">Live Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Current Velocity</div>
+                    <div class="stat-value"><span id="velocityStat">0.00</span><span class="stat-unit"> m/s</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Acceleration</div>
+                    <div class="stat-value"><span id="accelerationStat">0.00</span><span class="stat-unit"> m/s²</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Time Elapsed</div>
+                    <div class="stat-value"><span id="timeStat">0.0</span><span class="stat-unit"> s</span></div>
+                </div>
+            </div>
+            <div class="info-box" style="margin-top:16px">
+                <strong>📊 Graph note:</strong> When Dynamic Scaling is OFF, X/Y ranges are locked. This helps to see the **slope of the line** more clearly.
+            </div>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <strong>Understanding the Graph:</strong> The velocity-time graph shows how the cart's velocity changes over time. The slope is acceleration. Changing the angle or friction changes both the motion and the graph's slope.
+    </div>
+</div>
+
+<script>
+    // ----- Canvas setup with Hi-DPI scaling -----
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const physicsCanvas = document.getElementById('physicsCanvas');
+    const physicsCtx = physicsCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    function resizeAndScale(canvas, container, ctx){
+        const w = container.offsetWidth, h = container.offsetHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function resizeCanvases(){
+        resizeAndScale(physicsCanvas, document.querySelector('.physics-canvas-container'), physicsCtx);
+        resizeAndScale(graphCanvas, document.querySelector('.graph-canvas-container'), graphCtx);
+        drawPhysics();
+        drawGraph();
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    // ----- Simulation state -----
+    let isRunning = false, isPaused = false, animationId = null, lastTime = 0;
+    let angle = 30, friction = 0, mass = 2, energyLoss = false;
+    let bottomMode = 'bounce';
+    const g = 9.81;
+
+    // Geometry / scaling
+    const inclineLengthPx = 300;     // ramp length drawn in pixels
+    const pxPerMeter = 30;           // 30 px = 1 m (visual scale)
+    const inclineLength_m = inclineLengthPx / pxPerMeter;
+
+    // Kinematics state
+    let positionPx = 0;              // along ramp (pixels)
+    let velocity = 0;                // m/s
+    let acceleration = 0;            // m/s^2
+    let time = 0;
+
+    // Graphing
+    let graphData = [];
+    let xMax = 20; // seconds
+    let yMax = 10; // m/s
+    let dynamicScale = false;
+    let axesLocked = false;
+    let lockedXRange = xMax;
+    let lockedYRange = yMax;
+
+    // ----- DOM refs -----
+    const angleSlider = document.getElementById('angleSlider');
+    const angleValue = document.getElementById('angleValue');
+    const frictionSlider = document.getElementById('frictionSlider');
+    const frictionValue = document.getElementById('frictionValue');
+    const massSlider = document.getElementById('massSlider');
+    const massValue = document.getElementById('massValue');
+    const energyLossToggle = document.getElementById('energyLossToggle');
+    const energyLossLabel = document.getElementById('energyLossLabel');
+    const bottomModeSelect = document.getElementById('bottomMode');
+
+    const showWeight = document.getElementById('showWeight');
+    const showNormal = document.getElementById('showNormal');
+    const showFriction = document.getElementById('showFriction');
+
+    const xMaxInput = document.getElementById('xMaxInput');
+    const yMaxInput = document.getElementById('yMaxInput');
+    const dynamicScaleToggle = document.getElementById('dynamicScaleToggle');
+
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const velocityStat = document.getElementById('velocityStat');
+    const accelerationStat = document.getElementById('accelerationStat');
+    const timeStat = document.getElementById('timeStat');
+    const velocityIndicator = document.getElementById('velocityIndicator');
+
+    // ----- Physics helpers -----
+    function calculateAcceleration(){
+        const rad = angle * Math.PI/180;
+        acceleration = g * (Math.sin(rad) - friction * Math.cos(rad));
+        return acceleration;
+    }
+
+    function getPhysicsMaxVelocity(){
+        // v_max = sqrt(2 a L) if a>0, else 0
+        const a = calculateAcceleration();
+        if (a <= 0) return 0;
+        return Math.sqrt(2 * a * inclineLength_m);
+    }
+
+    // Helper function to draw arrows
+    function drawArrow(ctx, fromX, fromY, toX, toY, color = '#333', lineWidth = 2) {
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        
+        // Draw line
+        ctx.beginPath();
+        ctx.moveTo(fromX, fromY);
+        ctx.lineTo(toX, toY);
+        ctx.stroke();
+        
+        // Draw arrowhead
+        const angle = Math.atan2(toY - fromY, toX - fromX);
+        const headLength = 8;
+        
+        ctx.save();
+        ctx.translate(toX, toY);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-headLength, -headLength/2);
+        ctx.lineTo(-headLength, headLength/2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // ----- Drawing: Physical scene -----
+    function drawPhysics(){
+        const width = physicsCanvas.clientWidth;
+        const height = physicsCanvas.clientHeight;
+
+        physicsCtx.fillStyle = '#fff';
+        physicsCtx.fillRect(0, 0, width, height);
+
+        const rad = angle * Math.PI/180;
+
+        // Dynamic y-axis scaling
+        const inclineHeight = inclineLengthPx * Math.sin(rad);
+        const yOffset = height * 0.1 + Math.max(0, inclineHeight - (height * 0.8)); // Adjust offset for large angles
+
+        const end = {
+            x: width * 0.8, // Fixed x-position for the bottom of the ramp
+            y: height - yOffset
+        };
+        const start = {
+            x: end.x - inclineLengthPx * Math.cos(rad),
+            y: end.y - inclineHeight
+        };
+
+        // Ground
+        physicsCtx.strokeStyle = '#999';
+        physicsCtx.lineWidth = 2;
+        physicsCtx.beginPath();
+        physicsCtx.moveTo(0, end.y);
+        physicsCtx.lineTo(width, end.y);
+        physicsCtx.stroke();
+
+        // Incline
+        physicsCtx.strokeStyle = '#333';
+        physicsCtx.lineWidth = 4;
+        physicsCtx.beginPath();
+        physicsCtx.moveTo(start.x, start.y);
+        physicsCtx.lineTo(end.x, end.y);
+        physicsCtx.stroke();
+
+        // Angle indicator - just the number
+        // Calculate the midpoint between the ground and the inclined plane line
+        const textOffsetFromEnd = 30; // Distance from the end point of the ramp
+        const textAngle = rad / 2;
+        const textX = end.x - textOffsetFromEnd * Math.cos(textAngle);
+        const textY = end.y - textOffsetFromEnd * Math.sin(textAngle);
+        
+        physicsCtx.fillStyle = '#667eea';
+        physicsCtx.font = 'bold 12px sans-serif';
+        physicsCtx.textAlign = 'center';
+        physicsCtx.textBaseline = 'middle';
+        physicsCtx.fillText(`${angle}°`, textX, textY);
+        physicsCtx.textAlign = 'left';
+        physicsCtx.textBaseline = 'alphabetic';
+
+        // Cart position
+        const cartX = start.x + positionPx * Math.cos(rad);
+        const cartY = start.y + positionPx * Math.sin(rad);
+
+        // Cart
+        const cartSize = 20;
+        physicsCtx.save();
+        physicsCtx.translate(cartX, cartY);
+        physicsCtx.rotate(rad);
+        physicsCtx.fillStyle = '#ff6b6b';
+        physicsCtx.fillRect(-cartSize/2, -cartSize, cartSize, cartSize);
+        physicsCtx.fillStyle = '#333';
+        physicsCtx.beginPath();
+        physicsCtx.arc(-cartSize/3, 0, 4, 0, Math.PI*2);
+        physicsCtx.arc(cartSize/3, 0, 4, 0, Math.PI*2);
+        physicsCtx.fill();
+        physicsCtx.restore();
+
+        // Velocity vector (along plane)
+        if(Math.abs(velocity) > 0.1){
+            const L = Math.min(Math.abs(velocity)*10, 60);
+            const ax = cartX + L * Math.cos(rad) * Math.sign(velocity);
+            const ay = cartY + L * Math.sin(rad) * Math.sign(velocity);
+
+            physicsCtx.strokeStyle = '#4CAF50';
+            physicsCtx.lineWidth = 3;
+            physicsCtx.beginPath();
+            physicsCtx.moveTo(cartX, cartY);
+            physicsCtx.lineTo(ax, ay);
+            physicsCtx.stroke();
+
+            physicsCtx.save();
+            physicsCtx.translate(ax, ay);
+            physicsCtx.rotate(rad + (velocity < 0 ? Math.PI : 0));
+            physicsCtx.beginPath();
+            physicsCtx.moveTo(0, 0);
+            physicsCtx.lineTo(-8, -4);
+            physicsCtx.lineTo(-8, 4);
+            physicsCtx.closePath();
+            physicsCtx.fillStyle = '#4CAF50';
+            physicsCtx.fill();
+            physicsCtx.restore();
+        }
+
+        drawForces(cartX, cartY, rad);
+    }
+
+    function drawForces(x, y, rad){
+        const scale = 12;
+
+        // Weight mg (downward)
+        if(showWeight.checked){
+            const Fy = mass * g * scale / 10;
+            drawArrow(physicsCtx, x, y, x, y + Fy, 'blue', 2);
+            physicsCtx.fillStyle = 'blue';
+            physicsCtx.font = 'bold 10px sans-serif';
+            physicsCtx.fillText('mg', x + 5, y + Fy - 5);
+        }
+
+        // Normal N (perpendicular to incline, outward from surface)
+        if(showNormal.checked){
+            const N = mass * g * Math.cos(rad);
+            // Normal points perpendicular to the incline surface, outward (up and left from incline)
+            const nx = Math.sin(rad), ny = -Math.cos(rad); // Fixed: outward from surface
+            const endX = x + nx * N * scale / 10;
+            const endY = y + ny * N * scale / 10;
+            drawArrow(physicsCtx, x, y, endX, endY, 'green', 2);
+            physicsCtx.fillStyle = 'green';
+            physicsCtx.font = 'bold 10px sans-serif';
+            physicsCtx.fillText('N', endX + 5, endY - 4);
+        }
+
+        // Friction μN (opposite to motion direction)
+        if(showFriction.checked && friction > 0){
+            const N = mass * g * Math.cos(rad);
+            const Ff = friction * N;
+            const dir = Math.sign(velocity) || 1;
+            const fx = -dir * Math.cos(rad), fy = -dir * Math.sin(rad);
+            const endX = x + fx * Ff * scale / 10;
+            const endY = y + fy * Ff * scale / 10;
+            drawArrow(physicsCtx, x, y, endX, endY, '#aa00aa', 2);
+            physicsCtx.fillStyle = '#aa00aa';
+            physicsCtx.font = 'bold 10px sans-serif';
+            physicsCtx.fillText('μN', endX - 16, endY - 4);
+        }
+    }
+
+    // ----- Graph -----
+    function drawGraph(){
+        const width = graphCanvas.clientWidth;
+        const height = graphCanvas.clientHeight;
+        const padL = 56, padR = 16, padT = 16, padB = 42;
+        const gw = width - padL - padR, gh = height - padT - padB;
+
+        graphCtx.fillStyle = '#fff';
+        graphCtx.fillRect(0, 0, width, height);
+
+        // Axes
+        graphCtx.strokeStyle = '#333';
+        graphCtx.lineWidth = 2;
+        graphCtx.beginPath();
+        graphCtx.moveTo(padL, padT);
+        graphCtx.lineTo(padL, height - padB);
+        graphCtx.lineTo(width - padR, height - padB);
+        graphCtx.stroke();
+
+        // Labels
+        graphCtx.fillStyle = '#333';
+        graphCtx.font = 'bold 14px sans-serif';
+        const timeLabel = 'Time (s)';
+        graphCtx.fillText(timeLabel, padL + gw/2 - graphCtx.measureText(timeLabel).width/2, height - 10);
+
+        graphCtx.save();
+        graphCtx.translate(16, padT + gh/2);
+        graphCtx.rotate(-Math.PI/2);
+        const velLabel = 'Velocity (m/s)';
+        graphCtx.fillText(velLabel, -graphCtx.measureText(velLabel).width/2, 0);
+        graphCtx.restore();
+
+        // Determine ranges
+        let xRange = xMax;
+        let yRange = yMax;
+
+        if (axesLocked) {
+            // Use locked ranges if in "fixed axes" mode
+            xRange = lockedXRange;
+            yRange = lockedYRange;
+        } else if (dynamicScale) {
+            // New: Dynamically scale axes to fit all data
+            if(graphData.length > 0){
+                const tmax = Math.max(...graphData.map(d=>d.time), 1);
+                const vmaxAbs = Math.max(...graphData.map(d=>Math.abs(d.velocity)), 1);
+                xRange = Math.max(1, tmax + 1); // Add some padding
+                yRange = Math.max(1, vmaxAbs + 1);
+            }
+        } else {
+            // When stopped, use user inputs
+            xRange = Math.max(1, Number(xMaxInput.value) || xMax);
+            yRange = Math.max(0.5, Number(yMaxInput.value) || yMax);
+        }
+
+        // Grid
+        graphCtx.strokeStyle = '#e0e0e0';
+        graphCtx.lineWidth = 1;
+        const xTicks = 10, yTicks = 10;
+        for(let i=0;i<=xTicks;i++){
+            const x = padL + (i/xTicks)*gw;
+            graphCtx.beginPath();
+            graphCtx.moveTo(x, padT);
+            graphCtx.lineTo(x, height - padB);
+            graphCtx.stroke();
+        }
+        for(let i=0;i<=yTicks;i++){
+            const y = padT + (i/yTicks)*gh;
+            graphCtx.beginPath();
+            graphCtx.moveTo(padL, y);
+            graphCtx.lineTo(width - padR, y);
+            graphCtx.stroke();
+        }
+
+        // Zero line
+        const yZero = padT + gh/2;
+        graphCtx.strokeStyle = '#999';
+        graphCtx.lineWidth = 1.2;
+        graphCtx.beginPath();
+        graphCtx.moveTo(padL, yZero);
+        graphCtx.lineTo(width - padR, yZero);
+        graphCtx.stroke();
+
+        // Tick numbers
+        graphCtx.fillStyle = '#666';
+        graphCtx.font = '11px sans-serif';
+        for(let i=0;i<=xTicks;i++){
+            const tx = (i/xTicks)*xRange;
+            const x = padL + (i/xTicks)*gw;
+            const txt = tx.toFixed(xRange>=10?0:1);
+            const tw = graphCtx.measureText(txt).width;
+            graphCtx.fillText(txt, x - tw/2, height - padB + 18);
+        }
+        for(let i=0;i<=yTicks;i++){
+            const vy = yRange - (i/yTicks)*2*yRange; // +yMax to -yMax
+            const y = padT + (i/yTicks)*gh;
+            const txt = vy.toFixed(yRange>=10?0:1);
+            graphCtx.fillText(txt, padL - 8 - graphCtx.measureText(txt).width, y + 3);
+        }
+
+        // Plot
+        if(graphData.length > 1){
+            const xPix = t => padL + (t / xRange) * gw;
+            const yPix = v => yZero - (v / yRange) * (gh/2);
+
+            // Past (dashed)
+            graphCtx.strokeStyle = '#ffb3b3';
+            graphCtx.lineWidth = 2;
+            graphCtx.setLineDash([5,5]);
+            graphCtx.beginPath();
+            for(let i=0;i<graphData.length-1;i++){
+                const p = graphData[i];
+                if(i===0) graphCtx.moveTo(xPix(p.time), yPix(p.velocity));
+                else graphCtx.lineTo(xPix(p.time), yPix(p.velocity));
+            }
+            graphCtx.stroke();
+            graphCtx.setLineDash([]);
+
+            // Current segment (solid)
+            graphCtx.strokeStyle = '#ff6b6b';
+            graphCtx.lineWidth = 3;
+            const p0 = graphData[graphData.length-2];
+            const p1 = graphData[graphData.length-1];
+            graphCtx.beginPath();
+            graphCtx.moveTo(xPix(p0.time), yPix(p0.velocity));
+            graphCtx.lineTo(xPix(p1.time), yPix(p1.velocity));
+            graphCtx.stroke();
+
+            // Current point
+            const x = xPix(p1.time), y = yPix(p1.velocity);
+            graphCtx.fillStyle = '#fff';
+            graphCtx.strokeStyle = '#ff6b6b';
+            graphCtx.lineWidth = 2;
+            graphCtx.beginPath();
+            graphCtx.arc(x, y, 6, 0, Math.PI*2);
+            graphCtx.fill(); graphCtx.stroke();
+            graphCtx.fillStyle = '#ff6b6b';
+            graphCtx.beginPath();
+            graphCtx.arc(x, y, 3, 0, Math.PI*2);
+            graphCtx.fill();
+        }
+    }
+
+    // ----- Integrator -----
+    function updatePhysics(dt){
+        if(!isRunning || isPaused) return;
+        dt = Math.min(dt, 0.025);
+
+        time += dt;
+        calculateAcceleration();
+
+        velocity += acceleration * dt;     // m/s
+        positionPx += velocity * dt * pxPerMeter; // convert to pixels
+
+        // Bottom/top handling
+        if(positionPx > inclineLengthPx){
+            positionPx = inclineLengthPx;
+            if(bottomMode === 'stop'){
+                velocity = 0;
+            } else {
+                velocity = energyLoss ? -velocity*0.6 : -velocity;
+            }
+        }
+        if(positionPx < 0){
+            positionPx = 0;
+            if(velocity < 0){
+                if(bottomMode === 'bounce'){
+                    velocity = energyLoss ? -velocity*0.6 : -velocity;
+                } else {
+                    velocity = 0;
+                }
+            }
+        }
+
+        graphData.push({time, velocity});
+        if(graphData.length > 2000) graphData.shift();
+
+        velocityStat.textContent = velocity.toFixed(2);
+        accelerationStat.textContent = acceleration.toFixed(2);
+        timeStat.textContent = time.toFixed(1);
+        velocityIndicator.textContent = `v = ${velocity.toFixed(1)} m/s`;
+    }
+
+    function animate(now){
+        if(!isRunning) return;
+        if(lastTime === 0) lastTime = now;
+        const dt = (now - lastTime)/1000;
+        lastTime = now;
+
+        if(!isPaused && dt > 0 && dt < 0.2){
+            updatePhysics(dt);
+        }
+        drawPhysics();
+        drawGraph();
+        animationId = requestAnimationFrame(animate);
+    }
+
+    // ----- UI handlers -----
+    angleSlider.addEventListener('input', e=>{
+        angle = parseInt(e.target.value,10);
+        angleValue.textContent = angle + '°';
+        calculateAcceleration();
+        accelerationStat.textContent = acceleration.toFixed(2);
+        if(!isRunning){ drawPhysics(); drawGraph(); }
+    });
+
+    frictionSlider.addEventListener('input', e=>{
+        friction = parseFloat(e.target.value);
+        frictionValue.textContent = friction.toFixed(2);
+        calculateAcceleration();
+        accelerationStat.textContent = acceleration.toFixed(2);
+        if(!isRunning){ drawPhysics(); drawGraph(); }
+    });
+
+    massSlider.addEventListener('input', e=>{
+        mass = parseFloat(e.target.value);
+        massValue.textContent = mass.toFixed(1) + ' kg';
+        if(!isRunning){ drawPhysics(); drawGraph(); }
+    });
+
+    energyLossToggle.addEventListener('change', e=>{
+        energyLoss = e.target.checked;
+        energyLossLabel.textContent = energyLoss ? 'Energy loss (realistic)' : 'No energy loss';
+    });
+
+    bottomModeSelect.addEventListener('change', e=>{
+        bottomMode = e.target.value;
+    });
+
+    [showWeight, showNormal, showFriction].forEach(cb=>{
+        cb.addEventListener('change', ()=>{ if(!isRunning) { drawPhysics(); } });
+    });
+
+    dynamicScaleToggle.addEventListener('change', e=>{
+        dynamicScale = e.target.checked;
+        xMaxInput.disabled = dynamicScale;
+        yMaxInput.disabled = dynamicScale;
+        if(!isRunning) {
+            drawGraph();
+        }
+    });
+
+    xMaxInput.addEventListener('change', ()=>{
+        const v = Math.max(1, Number(xMaxInput.value)||20);
+        if(!axesLocked) xMax = v;
+        xMaxInput.value = v;
+        if(!isRunning) drawGraph();
+    });
+
+    yMaxInput.addEventListener('change', ()=>{
+        const v = Math.max(0.5, Number(yMaxInput.value)||10);
+        if(!axesLocked) yMax = v;
+        yMaxInput.value = v;
+        if(!isRunning) drawGraph();
+    });
+
+    startBtn.addEventListener('click', ()=>{
+        if(!isRunning){
+            isRunning = true;
+            isPaused = false;
+            
+            // If dynamic scaling is off, lock axes for the whole run
+            if (!dynamicScale) {
+                const userX = Math.max(1, Number(xMaxInput.value)||xMax);
+                const userY = Math.max(0.5, Number(yMaxInput.value)||yMax);
+                const vPhysMax = getPhysicsMaxVelocity();
+                lockedXRange = userX;
+                lockedYRange = Math.max(userY, vPhysMax) * 1.1;
+                axesLocked = true;
+            } else {
+                axesLocked = false;
+            }
+
+            lastTime = 0;
+            startBtn.textContent = 'Running';
+            pauseBtn.textContent = 'Pause';
+            requestAnimationFrame(animate);
+        }
+    });
+
+    pauseBtn.addEventListener('click', ()=>{
+        if(isRunning){
+            isPaused = !isPaused;
+            pauseBtn.textContent = isPaused ? 'Resume' : 'Pause';
+            if(!isPaused){
+                lastTime = 0;
+                requestAnimationFrame(animate);
+            }
+        }
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+        isRunning = false;
+        isPaused = false;
+        axesLocked = false;
+        positionPx = 0; velocity = 0; time = 0;
+        graphData = [];
+        cancelAnimationFrame(animationId);
+        startBtn.textContent = 'Start';
+        pauseBtn.textContent = 'Pause';
+        velocityStat.textContent = '0.00';
+        accelerationStat.textContent = calculateAcceleration().toFixed(2);
+        timeStat.textContent = '0.0';
+        velocityIndicator.textContent = 'v = 0.0 m/s';
+        // Apply current inputs back to editable ranges
+        xMax = Math.max(1, Number(xMaxInput.value)||20);
+        yMax = Math.max(0.5, Number(yMaxInput.value)||10);
+        drawPhysics();
+        drawGraph();
+    });
+
+    // ----- Init -----
+    function init(){
+        calculateAcceleration();
+        accelerationStat.textContent = acceleration.toFixed(2);
+        resizeCanvases();
+        // Initial state for dynamic scaling
+        xMaxInput.disabled = dynamicScale;
+        yMaxInput.disabled = dynamicScale;
+    }
+    init();
+</script>
+</body>
+</html>
