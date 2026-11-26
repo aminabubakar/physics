@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forces 1 — Interactive Physics Lab | Grade 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EDF2F6; --panel:#FFFFFF; --ink:#12263A; --muted:#4F677D; --line:#D3DEE7; --soft:#F4F8FB;
+  --brand:#7A1624; --brand-soft:#FDF2F3; --blue:#2563EB; --amber:#D97706; --green:#059669; --red:#DC2626; --purple:#7C3AED;
+  --btn:#12263A; --btntext:#FFFFFF; --focus:#2563EB;
+  --shadow:0 2px 10px rgba(18,38,58,.06);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1A26; --panel:#15273A; --ink:#E8F0F7; --muted:#9DB2C5; --line:#2A4058; --soft:#1B3147;
+  --brand:#E05D6F; --brand-soft:#2B1921; --blue:#60A5FA; --amber:#FBBF24; --green:#34D399; --red:#F87171; --purple:#A78BFA;
+  --btn:#E8F0F7; --btntext:#0E1A26; --focus:#60A5FA;
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.app{max-width:1160px; margin:0 auto; padding:16px 16px 48px;}
+
+/* Header */
+.topbar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px;
+  box-shadow:var(--shadow); margin-bottom:14px;
+}
+.brand-wrap{display:flex; align-items:center; gap:12px;}
+.crest{
+  width:42px; height:42px; border-radius:10px; background:var(--brand); color:#fff;
+  display:grid; place-items:center; font-weight:700; font-size:1.1rem; flex-shrink:0;
+}
+.title-block h1{font-size:1.45rem; margin:0; line-height:1.2;}
+.title-block p{margin:2px 0 0; color:var(--muted); font-size:.92rem;}
+.top-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.progress-pill{
+  display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+  background:var(--soft); border:1px solid var(--line); font-size:.9rem; font-weight:700;
+}
+.progress-bar-mini{width:72px; height:8px; background:var(--line); border-radius:999px; overflow:hidden;}
+.progress-bar-mini > div{height:100%; background:var(--green); width:0%; transition:width .35s ease;}
+
+/* Tabs */
+.tabs{
+  display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;
+}
+.tab{
+  font:inherit; font-size:.94rem; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:999px; padding:8px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  transition:all .15s ease;
+}
+.tab:hover{border-color:var(--blue);}
+.tab[aria-selected="true"]{
+  background:var(--btn); color:var(--btntext); border-color:var(--btn); font-weight:700;
+}
+.tab .dot{
+  width:18px; height:18px; border-radius:50%; background:var(--soft); color:var(--muted);
+  font-size:.78rem; display:grid; place-items:center; font-weight:700;
+}
+.tab[aria-selected="true"] .dot{background:rgba(255,255,255,.22); color:inherit;}
+.tab.done .dot{background:var(--green); color:#fff;}
+
+/* Layout */
+.panel{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); gap:14px; align-items:start;}
+.panel[hidden]{display:none;}
+.panel.full{grid-template-columns:1fr;}
+@media (max-width:860px){
+  .panel{grid-template-columns:1fr;}
+}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
+  box-shadow:var(--shadow);
+}
+.side{display:grid; gap:14px;}
+h2{font-size:1.15rem; margin:0 0 8px; display:flex; align-items:center; gap:8px;}
+h3{font-size:1rem; margin:0 0 8px;}
+.subtitle{color:var(--muted); font-size:.93rem; margin:0 0 12px;}
+
+/* Canvas */
+.canvaswrap{
+  width:100%; border-radius:10px; overflow:hidden; border:1px solid var(--line);
+  background:var(--soft); position:relative;
+}
+.canvaswrap.gridbg{
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:24px 24px; background-color:var(--panel);
+}
+canvas{display:block; width:100%; height:auto;}
+
+/* Controls */
+.btn{
+  font:inherit; font-weight:700; font-size:.93rem; border-radius:9px; padding:8px 14px;
+  border:1.5px solid var(--btn); background:var(--btn); color:var(--btntext); cursor:pointer;
+  transition:transform .08s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+.btn.brand{background:var(--brand); border-color:var(--brand); color:#fff;}
+.btn.green{background:var(--green); border-color:var(--green); color:#fff;}
+.btn.ghost{background:transparent; color:var(--ink); border-color:var(--line);}
+.btn.ghost:hover{border-color:var(--ink);}
+.btn.sm{padding:6px 11px; font-size:.86rem;}
+.btn[disabled]{opacity:.45; cursor:not-allowed;}
+.btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+
+.seg{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px;}
+.seg button{
+  font:inherit; font-size:.9rem; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:8px; padding:6px 12px; cursor:pointer;
+}
+.seg button[aria-checked="true"]{border-color:var(--blue); background:rgba(37,99,235,.1); color:var(--blue); font-weight:700;}
+
+.row{display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 10px; margin-bottom:10px;}
+.row label{color:var(--muted); font-size:.92rem;}
+.row output{font-weight:700; font-size:.96rem;}
+.row input[type="range"]{grid-column:1 / -1; width:100%; accent-color:var(--blue); margin:2px 0 0;}
+
+/* Readouts */
+.readouts{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; margin-top:12px;}
+.ro{border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:var(--soft);}
+.ro .lbl{display:block; color:var(--muted); font-size:.82rem;}
+.ro .val{font-size:1.35rem; font-weight:700; line-height:1.2;}
+
+/* Worksheet Clue Box */
+.clue{
+  border-left:4px solid var(--brand); background:var(--brand-soft); border-radius:0 10px 10px 0;
+  padding:11px 13px; margin-top:12px; font-size:.94rem;
+}
+.clue strong.tag{color:var(--brand); display:block; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px;}
+.blank{
+  display:inline-block; padding:1px 8px; border-radius:6px; font-weight:700;
+  background:var(--panel); border:1.5px dashed var(--brand); color:var(--brand);
+}
+.blank.revealed{border-style:solid; background:rgba(5,150,105,.12); border-color:var(--green); color:var(--green);}
+
+/* Force Type Buttons */
+.force-list{display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:7px; margin-bottom:12px;}
+.force-pill{
+  font:inherit; font-size:.9rem; text-align:left; padding:8px 10px; border-radius:9px;
+  border:1.5px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+.force-pill.active{border-color:var(--blue); background:rgba(37,99,235,.1); font-weight:700;}
+.force-pill.seen::after{content:"✓"; color:var(--green); font-weight:700;}
+
+/* Sorter */
+.sorter-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px;}
+@media (max-width:700px){.sorter-grid{grid-template-columns:1fr;}}
+.sort-col{border:1.5px solid var(--line); border-radius:12px; padding:12px; background:var(--soft); min-height:210px;}
+.sort-col h3{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:10px;}
+.chip-list{display:flex; flex-wrap:wrap; gap:7px;}
+.chip{
+  padding:5px 11px; border-radius:999px; font-weight:700; font-size:.9rem;
+  background:var(--panel); border:1.5px solid var(--line); animation:pop .2s ease;
+}
+.chip.scalar{border-color:var(--blue); color:var(--blue);}
+.chip.vector{border-color:var(--amber); color:var(--amber);}
+@keyframes pop{from{transform:scale(.85); opacity:0;} to{transform:scale(1); opacity:1;}}
+
+.quiz-stage{
+  border:2px dashed var(--line); border-radius:12px; padding:18px; text-align:center;
+  background:var(--soft); margin:10px 0;
+}
+.quiz-word{font-size:1.75rem; font-weight:700; margin:4px 0 6px;}
+.quiz-hint{color:var(--muted); font-size:.93rem; margin:0 0 12px;}
+.feedback{min-height:1.4em; font-weight:700; margin-top:8px; font-size:.94rem;}
+.feedback.ok{color:var(--green);}
+.feedback.bad{color:var(--red);}
+
+/* Steps */
+.step-list{display:grid; gap:8px; margin:10px 0;}
+.step-item{
+  border:1.5px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--soft);
+  font-size:.91rem; transition:all .2s ease;
+}
+.step-item.active{border-color:var(--blue); background:rgba(37,99,235,.08);}
+.step-item strong{color:var(--blue);}
+
+/* Table */
+table.mini{width:100%; border-collapse:collapse; font-size:.9rem; margin-top:8px;}
+table.mini th, table.mini td{border:1px solid var(--line); padding:7px 9px; text-align:left;}
+table.mini th{background:var(--soft); color:var(--ink);}
+
+.footer-nav{
+  display:flex; justify-content:space-between; align-items:center; margin-top:18px;
+  padding-top:14px; border-top:1px solid var(--line);
+}
+button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="crest" aria-hidden="true">F₁</div>
+      <div class="title-block">
+        <h1>Grade 9 Physics — Forces 1 Interactive Lab</h1>
+        <p>International School of Nanshan Shenzhen &bull; Complete each simulation to unlock your worksheet answers</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="progress-pill" title="Stations completed">
+        <span id="progText">0 / 6 Stations</span>
+        <div class="progress-bar-mini"><div id="progBar"></div></div>
+      </div>
+      <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist" aria-label="Lab Stations">
+    <button class="tab" role="tab" aria-selected="true" data-tab="s1"><span class="dot">1</span> What is a Force?</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s2"><span class="dot">2</span> Types &amp; Newtons</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s3"><span class="dot">3</span> Scalars vs Vectors</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s4"><span class="dot">4</span> Parallel Forces</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s5"><span class="dot">5</span> Vector Diagrams</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s6"><span class="dot">6</span> Boat &amp; Lorry Missions</button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 1: WHAT IS A FORCE? -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s1" role="tabpanel">
+    <div class="card">
+      <h2>1.1 What is a Force? — Beach Boat Simulation</h2>
+      <p class="subtitle">Try both <strong>pushing</strong> the boat into the sea and <strong>pulling</strong> it back onto the sand, then use a force to <strong>stop</strong> a moving boat.</p>
+      <div class="canvaswrap">
+        <canvas id="cBoat" width="680" height="330"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btnPushBoat" type="button">Push Boat (← Sea)</button>
+        <button class="btn brand" id="btnPullBoat" type="button">Pull Boat (→ Shore)</button>
+        <button class="btn green" id="btnStopBoat" type="button">Apply Stopping Force</button>
+        <button class="btn ghost" id="btnResetBoat" type="button">Reset</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl">Action</span><span class="val" id="boatAction">At Rest</span></div>
+        <div class="ro"><span class="lbl">Applied Force</span><span class="val" id="boatForce">0 N</span></div>
+        <div class="ro"><span class="lbl">Boat Velocity</span><span class="val" id="boatVel">0.0 m/s</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Try All 3 Actions to Unlock Clues</h3>
+        <div class="step-list">
+          <div class="step-item" id="s1Step1"><strong>1. Push</strong> the boat toward the water.</div>
+          <div class="step-item" id="s1Step2"><strong>2. Pull</strong> the boat back onto the beach.</div>
+          <div class="step-item" id="s1Step3"><strong>3. Stop</strong> the boat while it is moving.</div>
+        </div>
+        <div class="clue">
+          <strong class="tag">Worksheet 1.1 Clue</strong>
+          A Force is a <span class="blank" id="cluePush">______</span> or <span class="blank" id="cluePull">______</span> that one object exerts on another.<br><br>
+          It produces or tends to produce <span class="blank" id="clueMotion">______</span>, and stops or tends to stop motion.
+        </div>
+      </div>
+      <div class="card">
+        <h3>Adding Forces Preview</h3>
+        <p class="subtitle" style="margin-bottom:8px;">Notice the arrow on the boat? Every force has a direction.</p>
+        <div class="clue" style="margin-top:0;">
+          <strong class="tag">Worksheet 1.1 — Adding Forces</strong>
+          &bull; A force always acts in a <span class="blank revealed">certain</span> direction.<br>
+          &bull; <span class="blank revealed">Two or more</span> forces may act on an object at the same time.<br>
+          &bull; These forces can be added using <span class="blank revealed">vector</span> diagrams.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 2: TYPES OF FORCES & QUANTIFYING FORCES -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s2" role="tabpanel" hidden>
+    <div class="card">
+      <h2>1.1 Types of Forces Explorer</h2>
+      <p class="subtitle">Click all <strong>7 types of forces</strong> below to watch each animation and record its nature on your worksheet.</p>
+      <div class="force-list" id="forceButtons"></div>
+      <div class="canvaswrap">
+        <canvas id="cForceType" width="680" height="270"></canvas>
+      </div>
+      <div class="clue" id="forceClueBox">
+        <strong class="tag" id="ftTitle">Select a Force Above</strong>
+        <span id="ftDesc">Click any of the 7 forces to see how it acts and reveal its textbook description.</span>
+      </div>
+      <table class="mini" id="forceSummaryTable" style="margin-top:12px;">
+        <thead><tr><th style="width:28%;">Type of force</th><th>Nature of force <span id="ftCount" style="font-weight:400; color:var(--muted);">(1 / 7 discovered)</span></th></tr></thead>
+        <tbody id="forceSummaryBody"></tbody>
+      </table>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h2>Quantifying Forces — Newton Meter</h2>
+        <p class="subtitle">Hang different masses on the spring scale to discover the SI unit of force.</p>
+        <div class="canvaswrap">
+          <canvas id="cSpring" width="360" height="260"></canvas>
+        </div>
+        <div class="seg" id="massBtns" role="radiogroup" aria-label="Select hanging mass">
+          <button type="button" data-g="0" aria-checked="true">0 g</button>
+          <button type="button" data-g="100" aria-checked="false">100 g</button>
+          <button type="button" data-g="200" aria-checked="false">200 g</button>
+          <button type="button" data-g="500" aria-checked="false">500 g</button>
+          <button type="button" data-g="1000" aria-checked="false">1000 g</button>
+        </div>
+        <div class="clue" style="margin-top:6px;">
+          <strong class="tag">Worksheet 1.1 — Quantifying Forces</strong>
+          The SI unit of force is <span class="blank" id="clueNewton">___________</span>.<br>
+          A force of <strong>1 N</strong> is roughly the amount of force Earth's gravity pulls on a <strong>100 g</strong> mass.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 3: SCALARS VS VECTORS -->
+  <!-- ===================================================================== -->
+  <section class="panel full" id="s3" role="tabpanel" hidden>
+    <div class="card">
+      <h2>1.2 Scalars and Vectors — Interactive Sorter</h2>
+      <p class="subtitle">Sort all <strong>11 physical quantities</strong> into Scalar (magnitude only) or Vector (magnitude + direction) to fill in your worksheet table.</p>
+
+      <div class="quiz-stage" id="sorterStage">
+        <div style="font-size:.85rem; color:var(--muted); font-weight:700;" id="sortCounter">Quantity 1 of 11</div>
+        <div class="quiz-word" id="sortWord">distance</div>
+        <p class="quiz-hint" id="sortHint">Example: "I walked 500 m" — no direction needed.</p>
+        <div class="btns" style="justify-content:center;">
+          <button class="btn primary" id="btnPickScalar" type="button">Scalar (Magnitude Only)</button>
+          <button class="btn brand" id="btnPickVector" type="button">Vector (Magnitude + Direction)</button>
+          <button class="btn ghost sm" id="btnResetSort" type="button">Restart</button>
+        </div>
+        <div class="feedback" id="sortFeedback"></div>
+      </div>
+
+      <div class="sorter-grid">
+        <div class="sort-col">
+          <h3>Scalar Quantities <span id="scalarCount" style="color:var(--blue); font-size:.85rem;">0 / 7</span></h3>
+          <div class="chip-list" id="scalarChips"></div>
+        </div>
+        <div class="sort-col">
+          <h3>Vector Quantities <span id="vectorCount" style="color:var(--amber); font-size:.85rem;">0 / 4</span></h3>
+          <div class="chip-list" id="vectorChips"></div>
+        </div>
+      </div>
+
+      <div class="clue">
+        <strong class="tag">Worksheet 1.2 — Definitions &amp; Adding Vectors</strong>
+        &bull; Scalar quantities are <span class="blank" id="cS1">________</span> quantities that have <span class="blank" id="cS2">_________</span> only.<br>
+        &bull; Vector quantities are <span class="blank" id="cV1">________</span> quantities that possess both <span class="blank" id="cV2">_________</span> and <span class="blank" id="cV3">_________</span>.<br>
+        &bull; When adding vectors, both the <span class="blank" id="cA1">_________</span> and <span class="blank" id="cA2">_________</span> must be considered. Adding two or more vectors gives a single vector called the <span class="blank" id="cA3">_______________</span>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 4: ADDITION OF PARALLEL FORCES -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s4" role="tabpanel" hidden>
+    <div class="card">
+      <h2>1.2 Addition of Parallel Vectors (1D Track)</h2>
+      <p class="subtitle">Test all <strong>3 worksheet examples</strong> or adjust the sliders, then press <strong>Launch Block</strong> to see how the resultant force controls motion.</p>
+      <div class="seg" id="parPresets" role="radiogroup" aria-label="Parallel Force Examples">
+        <button type="button" data-p="ex1" aria-checked="true">Example 1: 3 N → &amp; 5 N →</button>
+        <button type="button" data-p="ex2" aria-checked="false">Example 2: 3 N ← &amp; 5 N →</button>
+        <button type="button" data-p="ex3" aria-checked="false">Example 3: 3 N ← &amp; 3 N →</button>
+      </div>
+      <div class="canvaswrap gridbg">
+        <canvas id="cParallel" width="680" height="310"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btnParRun" type="button">Launch Block</button>
+        <button class="btn ghost" id="btnParReset" type="button">Reset Position</button>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin-left:auto; font-size:.9rem; cursor:pointer;">
+          <input type="checkbox" id="chkShowRes" checked> Show Resultant Arrow
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl">Calculation</span><span class="val" id="parCalc" style="font-size:1.1rem;">3 N + 5 N</span></div>
+        <div class="ro"><span class="lbl">Resultant Force</span><span class="val" id="parRes">8 N →</span></div>
+        <div class="ro"><span class="lbl">State of Motion</span><span class="val" id="parState" style="font-size:1.05rem;">Accelerates Right</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Custom Force Sliders</h3>
+        <div class="row">
+          <label for="slF1">Force 1 (Green Arrow)</label>
+          <output id="outF1">+3 N (Right)</output>
+          <input type="range" id="slF1" min="-10" max="10" step="1" value="3">
+        </div>
+        <div class="row">
+          <label for="slF2">Force 2 (Blue Arrow)</label>
+          <output id="outF2">+5 N (Right)</output>
+          <input type="range" id="slF2" min="-10" max="10" step="1" value="5">
+        </div>
+        <p class="subtitle" style="margin:6px 0 0;">Negative values point <strong>Left (←)</strong>; positive values point <strong>Right (→)</strong>.</p>
+      </div>
+
+      <div class="card">
+        <h3>Worksheet 1.2 Parallel Examples</h3>
+        <table class="mini">
+          <thead><tr><th>Example</th><th>Forces</th><th>Resultant</th></tr></thead>
+          <tbody>
+            <tr><td>Ex 1</td><td>3 N → , 5 N →</td><td id="tEx1"><strong>8 N →</strong></td></tr>
+            <tr><td>Ex 2</td><td>3 N ← , 5 N →</td><td id="tEx2"><em>Click Ex 2</em></td></tr>
+            <tr><td>Ex 3</td><td>3 N ← , 3 N →</td><td id="tEx3"><em>Click Ex 3</em></td></tr>
+          </tbody>
+        </table>
+        <div class="clue">
+          <strong class="tag">Equilibrium Key Fact</strong>
+          When resultant force = <strong>0 N</strong>, the object is in <strong>equilibrium</strong> — it remains stationary or continues moving at constant velocity in a straight line.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 5: NON-PARALLEL VECTORS (PARALLELOGRAM & TIP-TO-TAIL) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s5" role="tabpanel" hidden>
+    <div class="card">
+      <h2>1.2 Non-Parallel Vectors — Scale Diagram Lab</h2>
+      <p class="subtitle">Step through both graphical methods with animated construction lines and a live protractor.</p>
+      <div class="seg" id="vecMethodSeg" role="radiogroup" aria-label="Vector Addition Method">
+        <button type="button" data-m="para" aria-checked="true">Parallelogram Method (5 N &amp; 3 N)</button>
+        <button type="button" data-m="tip" aria-checked="false">Tip-to-Tail Method (15 N &amp; 20 N)</button>
+      </div>
+      <div class="canvaswrap gridbg">
+        <canvas id="cVector" width="680" height="400"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btnVecPlay" type="button">Animate Steps 1 → 3</button>
+        <button class="btn ghost sm" id="btnVecS1" type="button">Step 1</button>
+        <button class="btn ghost sm" id="btnVecS2" type="button">Step 2</button>
+        <button class="btn ghost sm" id="btnVecS3" type="button">Step 3</button>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin-left:auto; font-size:.9rem; cursor:pointer;">
+          <input type="checkbox" id="chkProtractor" checked> Show Protractor
+        </label>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl">Scale</span><span class="val" id="vecScale" style="font-size:1.1rem;">1 cm : 1 N</span></div>
+        <div class="ro"><span class="lbl">Resultant Length</span><span class="val" id="vecLen">7.0 cm</span></div>
+        <div class="ro"><span class="lbl">Resultant Force</span><span class="val" id="vecMag">7.0 N</span></div>
+        <div class="ro"><span class="lbl">Direction</span><span class="val" id="vecAng" style="font-size:1.15rem;">18° above horiz.</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3 id="vecStepsTitle">Parallelogram Method Steps</h3>
+        <div class="step-list" id="vecStepsList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Experiment with Custom Vectors</h3>
+        <div id="paraControls">
+          <div class="row"><label for="pF1">Force OA</label><output id="pF1Out">5 N</output><input type="range" id="pF1" min="2" max="8" step="0.5" value="5"></div>
+          <div class="row"><label for="pA1">Angle OA (above horiz.)</label><output id="pA1Out">40°</output><input type="range" id="pA1" min="5" max="75" step="5" value="40"></div>
+          <div class="row"><label for="pF2">Force OB</label><output id="pF2Out">3 N</output><input type="range" id="pF2" min="2" max="8" step="0.5" value="3"></div>
+          <div class="row"><label for="pA2">Angle OB (below horiz.)</label><output id="pA2Out">20°</output><input type="range" id="pA2" min="5" max="75" step="5" value="20"></div>
+          <button class="btn ghost sm" id="btnResetPara" type="button">Reset to Worksheet (5 N, 3 N)</button>
+        </div>
+        <div id="tipControls" hidden>
+          <div class="row"><label for="tF1">Vertical Force OA (↑)</label><output id="tF1Out">15 N</output><input type="range" id="tF1" min="5" max="25" step="5" value="15"></div>
+          <div class="row"><label for="tF2">Horizontal Force AB (→)</label><output id="tF2Out">20 N</output><input type="range" id="tF2" min="5" max="30" step="5" value="20"></div>
+          <button class="btn ghost sm" id="btnResetTip" type="button">Reset to Worksheet (15 N, 20 N)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 6: APPLIED EXAMPLES (RIVER BOAT & STUCK LORRY) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s6" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Applied Example 1 &amp; 2 — Interactive Missions</h2>
+      <div class="seg" id="missionSeg" role="radiogroup" aria-label="Choose Mission">
+        <button type="button" data-ms="river" aria-checked="true">Example 1: Rowing Against the River</button>
+        <button type="button" data-ms="lorry" aria-checked="false">Example 2: Two Jeeps Pulling a Lorry</button>
+      </div>
+
+      <!-- Mission A: River -->
+      <div id="missionRiver">
+        <p class="subtitle">A man rows in still water at <strong>1.0 m s⁻¹</strong> from A to B while the river flows at <strong>0.5 m s⁻¹</strong> from B to A.</p>
+        <div class="canvaswrap">
+          <canvas id="cRiver" width="680" height="290"></canvas>
+        </div>
+        <div class="btns">
+          <button class="btn primary" id="btnRiverGo" type="button">Start Rowing (A → B)</button>
+          <button class="btn ghost" id="btnRiverReset" type="button">Reset Boat</button>
+        </div>
+        <div class="readouts">
+          <div class="ro"><span class="lbl">Boat (Still Water)</span><span class="val" id="rivBoatOut">1.0 m/s →</span></div>
+          <div class="ro"><span class="lbl">River Current</span><span class="val" id="rivFlowOut">0.5 m/s ←</span></div>
+          <div class="ro"><span class="lbl">Resultant Velocity</span><span class="val" id="rivResOut">0.5 m/s →</span></div>
+        </div>
+      </div>
+
+      <!-- Mission B: Lorry -->
+      <div id="missionLorry" hidden>
+        <p class="subtitle">Two jeeps each pull a stuck lorry with <strong>3000 N</strong> at <strong>20°</strong> to the horizontal. Build the scale diagram, then pull the lorry free!</p>
+        <div class="canvaswrap gridbg">
+          <canvas id="cLorry" width="680" height="330"></canvas>
+        </div>
+        <div class="btns">
+          <button class="btn primary" id="btnLorryDiag" type="button">Build Scale Diagram</button>
+          <button class="btn green" id="btnLorryPull" type="button">Pull Lorry Free!</button>
+          <button class="btn ghost" id="btnLorryReset" type="button">Reset</button>
+        </div>
+        <div class="readouts">
+          <div class="ro"><span class="lbl">Recommended Scale</span><span class="val" style="font-size:1.1rem;">1 cm : 500 N</span></div>
+          <div class="ro"><span class="lbl">Each Jeep Vector</span><span class="val" style="font-size:1.15rem;">6.0 cm (3000 N)</span></div>
+          <div class="ro"><span class="lbl">Resultant Diagonal</span><span class="val" id="lorryLen" style="font-size:1.15rem;">—</span></div>
+          <div class="ro"><span class="lbl">Resultant Force</span><span class="val" id="lorryRes">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card" id="riverSideCard">
+        <h3>River Simulation Controls</h3>
+        <div class="row"><label for="slBoatSpd">Boat Rowing Speed (A → B)</label><output id="outBoatSpd">1.0 m/s</output><input type="range" id="slBoatSpd" min="0" max="2" step="0.1" value="1.0"></div>
+        <div class="row"><label for="slRivSpd">River Flow Speed (B → A)</label><output id="outRivSpd">0.5 m/s</output><input type="range" id="slRivSpd" min="0" max="2" step="0.1" value="0.5"></div>
+        <button class="btn ghost sm" id="btnRivDefaults" type="button">Reset to Example 1 (1.0 &amp; 0.5)</button>
+        <div class="clue">
+          <strong class="tag">Worksheet Example 1 Clue</strong>
+          Take A → B as positive:<br>
+          Resultant velocity = <code>1.0 + (−0.5)</code> = <span class="blank" id="clueRiv">___________</span> in direction <strong>A to B</strong>.
+        </div>
+      </div>
+
+      <div class="card" id="lorrySideCard" hidden>
+        <h3>Lorry Scale Diagram Guide</h3>
+        <div class="step-list">
+          <div class="step-item" id="lStep1"><strong>1. Choose Scale:</strong> 1 cm represents 500 N, so 3000 N = <strong>6.0 cm</strong>.</div>
+          <div class="step-item" id="lStep2"><strong>2. Draw Parallelogram:</strong> Draw two 6.0 cm arrows at +20° and −20° from the horizontal, then complete the parallelogram.</div>
+          <div class="step-item" id="lStep3"><strong>3. Measure Diagonal:</strong> The horizontal diagonal is <strong>11.3 cm</strong> → <strong>≈ 5600 N</strong> (exact: 5638 N) forward!</div>
+        </div>
+        <div class="clue">
+          <strong class="tag">Worksheet Example 2 Clue</strong>
+          Because both jeeps pull symmetrically at ±20°, the vertical components cancel out and the resultant pulls straight forward: <span class="blank" id="clueLorry">___________</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Prev/Next -->
+  <div class="footer-nav">
+    <button class="btn ghost" id="btnPrev" type="button">← Previous Station</button>
+    <span style="color:var(--muted); font-size:.9rem;" id="stationLabel">Station 1 of 6</span>
+    <button class="btn primary" id="btnNext" type="button">Next Station →</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ---------------- Theme & Navigation ---------------- */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", () => {
+    const dark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    themeBtn.textContent = dark ? "Dark Mode" : "Light Mode";
+  });
+
+  const tabs = [...document.querySelectorAll(".tab")];
+  const panels = [...document.querySelectorAll("section.panel")];
+  const completed = new Set();
+  let currentIdx = 0;
+
+  function markDone(id) {
+    if (completed.has(id)) return;
+    completed.add(id);
+    const t = tabs.find(b => b.dataset.tab === id);
+    if (t) { t.classList.add("done"); t.querySelector(".dot").textContent = "✓"; }
+    document.getElementById("progText").textContent = `${completed.size} / 6 Stations`;
+    document.getElementById("progBar").style.width = `${(completed.size / 6) * 100}%`;
+  }
+
+  function switchTab(idx) {
+    currentIdx = Math.max(0, Math.min(tabs.length - 1, idx));
+    tabs.forEach((t, i) => t.setAttribute("aria-selected", i === currentIdx ? "true" : "false"));
+    panels.forEach((p, i) => p.hidden = i !== currentIdx);
+    document.getElementById("stationLabel").textContent = `Station ${currentIdx + 1} of ${tabs.length}`;
+    document.getElementById("btnPrev").disabled = currentIdx === 0;
+    document.getElementById("btnNext").disabled = currentIdx === tabs.length - 1;
+  }
+  tabs.forEach((t, i) => t.addEventListener("click", () => switchTab(i)));
+  document.getElementById("btnPrev").addEventListener("click", () => switchTab(currentIdx - 1));
+  document.getElementById("btnNext").addEventListener("click", () => switchTab(currentIdx + 1));
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 3, head = 11, dashed = false) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    if (dashed) ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(ang) * (head * 0.6), y2 - Math.sin(ang) * (head * 0.6));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDoubleArrow(ctx, x1, y1, x2, y2, color, width = 3.5) {
+    drawArrow(ctx, x1, y1, x2, y2, color, width, 12, false);
+    const mx = x1 + (x2 - x1) * 0.82, my = y1 + (y2 - y1) * 0.82;
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(mx, my);
+    ctx.lineTo(mx - 11 * Math.cos(ang - 0.42), my - 11 * Math.sin(ang - 0.42));
+    ctx.lineTo(mx - 11 * Math.cos(ang + 0.42), my - 11 * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* =====================================================================
+     STATION 1: BEACH BOAT SIMULATION
+     ===================================================================== */
+  const cBoat = document.getElementById("cBoat");
+  const ctxBoat = cBoat.getContext("2d");
+  let boat = { x: 380, v: 0, f: 0, mode: "rest", timer: 0 };
+  const s1Done = { push: false, pull: false, stop: false };
+
+  function updateS1Clues() {
+    if (s1Done.push) {
+      document.getElementById("s1Step1").classList.add("active");
+      const el = document.getElementById("cluePush"); el.textContent = "push"; el.classList.add("revealed");
+    }
+    if (s1Done.pull) {
+      document.getElementById("s1Step2").classList.add("active");
+      const el = document.getElementById("cluePull"); el.textContent = "pull"; el.classList.add("revealed");
+    }
+    if (s1Done.stop) {
+      document.getElementById("s1Step3").classList.add("active");
+      const el = document.getElementById("clueMotion"); el.textContent = "motion"; el.classList.add("revealed");
+    }
+    if (s1Done.push && s1Done.pull && s1Done.stop) markDone("s1");
+  }
+
+  document.getElementById("btnPushBoat").addEventListener("click", () => {
+    boat.f = -180; boat.mode = "push"; boat.timer = 75;
+    s1Done.push = true; updateS1Clues();
+  });
+  document.getElementById("btnPullBoat").addEventListener("click", () => {
+    boat.f = 180; boat.mode = "pull"; boat.timer = 75;
+    s1Done.pull = true; updateS1Clues();
+  });
+  document.getElementById("btnStopBoat").addEventListener("click", () => {
+    if (Math.abs(boat.v) > 0.15) {
+      boat.f = boat.v > 0 ? -240 : 240;
+      boat.mode = "stop"; boat.timer = 45;
+      s1Done.stop = true; updateS1Clues();
+    } else {
+      // give gentle nudge then stop demo if stationary
+      boat.v = -2.2; boat.f = 240; boat.mode = "stop"; boat.timer = 45;
+      s1Done.stop = true; updateS1Clues();
+    }
+  });
+  document.getElementById("btnResetBoat").addEventListener("click", () => {
+    boat = { x: 380, v: 0, f: 0, mode: "rest", timer: 0 };
+  });
+
+  function drawBoatScene(t) {
+    const w = cBoat.width, h = cBoat.height;
+    // physics
+    if (boat.timer > 0) {
+      boat.timer--;
+      const a = boat.f * 0.00055;
+      if (boat.mode === "stop") {
+        if (Math.sign(boat.v + a) !== Math.sign(boat.v) || Math.abs(boat.v) < 0.08) {
+          boat.v = 0; boat.f = 0; boat.timer = 0; boat.mode = "rest";
+        } else boat.v += a;
+      } else {
+        boat.v = Math.max(-3.6, Math.min(3.6, boat.v + a));
+      }
+    } else {
+      boat.f = 0; boat.mode = "rest";
+      boat.v *= 0.985;
+      if (Math.abs(boat.v) < 0.03) boat.v = 0;
+    }
+    boat.x += boat.v;
+    if (boat.x < 120) { boat.x = 120; boat.v = 0; }
+    if (boat.x > 495) { boat.x = 495; boat.v = 0; }
+
+    // update readouts
+    const actMap = { rest: "At Rest", push: "Pushing (←)", pull: "Pulling (→)", stop: "Stopping Force!" };
+    document.getElementById("boatAction").textContent = boat.v !== 0 && boat.mode === "rest" ? "Gliding" : actMap[boat.mode];
+    document.getElementById("boatForce").textContent = boat.f === 0 ? "0 N" : `${Math.abs(boat.f)} N ${boat.f < 0 ? "←" : "→"}`;
+    document.getElementById("boatVel").textContent = `${Math.abs(boat.v).toFixed(1)} m/s`;
+
+    // sky
+    const sky = ctxBoat.createLinearGradient(0, 0, 0, 210);
+    sky.addColorStop(0, "#BAE6FD"); sky.addColorStop(1, "#F0F9FF");
+    ctxBoat.fillStyle = sky; ctxBoat.fillRect(0, 0, w, 210);
+
+    // sun
+    ctxBoat.fillStyle = "#FDE047";
+    ctxBoat.beginPath(); ctxBoat.arc(90, 56, 26, 0, Math.PI * 2); ctxBoat.fill();
+
+    // sea (left)
+    ctxBoat.fillStyle = "#38BDF8";
+    ctxBoat.fillRect(0, 200, 310, 130);
+    // animated waves
+    ctxBoat.strokeStyle = "rgba(255,255,255,0.65)";
+    ctxBoat.lineWidth = 2.5;
+    for (let row = 0; row < 3; row++) {
+      ctxBoat.beginPath();
+      const wy = 225 + row * 34;
+      for (let x = 0; x < 290; x += 8) {
+        const y = wy + Math.sin(x * 0.05 + t * 0.003 + row) * 4;
+        x === 0 ? ctxBoat.moveTo(x, y) : ctxBoat.lineTo(x, y);
+      }
+      ctxBoat.stroke();
+    }
+
+    // sandy beach (right)
+    ctxBoat.fillStyle = "#FDE68A";
+    ctxBoat.beginPath();
+    ctxBoat.moveTo(260, 330);
+    ctxBoat.quadraticCurveTo(285, 225, 340, 202);
+    ctxBoat.lineTo(w, 202); ctxBoat.lineTo(w, 330); ctxBoat.closePath();
+    ctxBoat.fill();
+
+    // shoreline foam
+    ctxBoat.strokeStyle = "#FFFFFF";
+    ctxBoat.lineWidth = 4;
+    ctxBoat.beginPath();
+    ctxBoat.moveTo(264 + Math.sin(t * 0.003) * 4, 330);
+    ctxBoat.quadraticCurveTo(288 + Math.sin(t * 0.003) * 5, 225, 340, 202);
+    ctxBoat.stroke();
+
+    // boat position (bobs slightly in water)
+    const inWater = boat.x < 300;
+    const bob = inWater ? Math.sin(t * 0.005) * 4 : 0;
+    const bx = boat.x, by = 225 + bob;
+
+    // wooden boat
+    ctxBoat.save();
+    ctxBoat.translate(bx, by);
+    ctxBoat.fillStyle = "#92400E";
+    ctxBoat.strokeStyle = "#451A03";
+    ctxBoat.lineWidth = 2.5;
+    ctxBoat.beginPath();
+    ctxBoat.moveTo(-88, -14); ctxBoat.lineTo(68, -14); ctxBoat.lineTo(56, 20); ctxBoat.lineTo(-64, 20); ctxBoat.closePath();
+    ctxBoat.fill(); ctxBoat.stroke();
+    // bench
+    ctxBoat.fillStyle = "#B45309";
+    ctxBoat.fillRect(-16, -14, 22, 8);
+    ctxBoat.restore();
+
+    // stick-figure boy at right end of boat
+    const px = bx + 92, py = 232;
+    const lean = boat.f < 0 ? -12 : boat.f > 0 ? 12 : 0;
+    ctxBoat.save();
+    ctxBoat.strokeStyle = "#1E293B"; ctxBoat.lineWidth = 4; ctxBoat.lineCap = "round";
+    // legs
+    ctxBoat.beginPath(); ctxBoat.moveTo(px + lean * 0.4, py - 24); ctxBoat.lineTo(px - 10, py + 12);
+    ctxBoat.moveTo(px + lean * 0.4, py - 24); ctxBoat.lineTo(px + 14, py + 12); ctxBoat.stroke();
+    // torso
+    ctxBoat.beginPath(); ctxBoat.moveTo(px + lean * 0.4, py - 24); ctxBoat.lineTo(px + lean, py - 58); ctxBoat.stroke();
+    // arms reaching boat
+    ctxBoat.beginPath(); ctxBoat.moveTo(px + lean, py - 50); ctxBoat.lineTo(bx + 66, by - 8); ctxBoat.stroke();
+    // head
+    ctxBoat.fillStyle = "#FDBA74"; ctxBoat.strokeStyle = "#1E293B"; ctxBoat.lineWidth = 2.5;
+    ctxBoat.beginPath(); ctxBoat.arc(px + lean, py - 70, 12, 0, Math.PI * 2); ctxBoat.fill(); ctxBoat.stroke();
+    ctxBoat.restore();
+
+    // force arrow
+    if (boat.f !== 0) {
+      const col = boat.mode === "push" ? "#2563EB" : boat.mode === "pull" ? "#7A1624" : "#059669";
+      const label = boat.mode === "push" ? "PUSH FORCE (180 N)" : boat.mode === "pull" ? "PULL FORCE (180 N)" : "STOPPING FORCE (240 N)";
+      const dir = Math.sign(boat.f);
+      const ax1 = bx, ax2 = bx + dir * 115;
+      drawArrow(ctxBoat, ax1, by - 46, ax2, by - 46, col, 4.5, 13);
+      ctxBoat.fillStyle = col;
+      ctxBoat.font = "700 13px 'Atkinson Hyperlegible', sans-serif";
+      ctxBoat.textAlign = "center";
+      ctxBoat.fillText(label, (ax1 + ax2) / 2, by - 56);
+    }
+
+    // labels
+    ctxBoat.fillStyle = "#0369A1"; ctxBoat.font = "700 13px 'Atkinson Hyperlegible', sans-serif"; ctxBoat.textAlign = "left";
+    ctxBoat.fillText("SEA", 18, 315);
+    ctxBoat.fillStyle = "#92400E"; ctxBoat.textAlign = "right";
+    ctxBoat.fillText("BEACH", w - 18, 315);
+  }
+
+  /* =====================================================================
+     STATION 2: 7 TYPES OF FORCES & NEWTON METER
+     ===================================================================== */
+  const forceTypes = [
+    { id: "contact", name: "Contact force", nature: "The push experienced when two objects are pressed together." },
+    { id: "weight", name: "Weight", nature: "The gravitational pull of the Earth on an object." },
+    { id: "friction", name: "Friction", nature: "This is a type of force that opposes motion. It exists between the surfaces of two objects in contact." },
+    { id: "tension", name: "Tension", nature: "The pull at both ends of a stretched spring, string or rope." },
+    { id: "resistance", name: "Resistance", nature: "This force is also known as viscous force. It is a type of force that is found in fluids such as oil or air." },
+    { id: "electric", name: "Electric force", nature: "The push or pull between electric charges." },
+    { id: "magnetic", name: "Magnetic force", nature: "The push or pull between magnets only or magnets on magnetic materials." }
+  ];
+  const seenForces = new Set(["contact"]);
+  let activeForce = "contact";
+  let springExplored = false;
+
+  const fbWrap = document.getElementById("forceButtons");
+  const ftBody = document.getElementById("forceSummaryBody");
+  function renderForceTable() {
+    document.getElementById("ftCount").textContent = `(${seenForces.size} / ${forceTypes.length} discovered)`;
+    ftBody.innerHTML = forceTypes.map(ft => {
+      const unlocked = seenForces.has(ft.id);
+      return `<tr><td><strong>${ft.name}</strong></td><td>${unlocked ? ft.nature : '<em style="color:var(--muted);">Click "' + ft.name + '" above to discover</em>'}</td></tr>`;
+    }).join("");
+  }
+  forceTypes.forEach(ft => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "force-pill" + (ft.id === activeForce ? " active seen" : "");
+    b.textContent = ft.name;
+    b.dataset.fid = ft.id;
+    b.addEventListener("click", () => {
+      activeForce = ft.id;
+      seenForces.add(ft.id);
+      fbWrap.querySelectorAll(".force-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.fid === activeForce);
+        if (seenForces.has(btn.dataset.fid)) btn.classList.add("seen");
+      });
+      document.getElementById("ftTitle").textContent = `Worksheet Table — ${ft.name}`;
+      document.getElementById("ftDesc").textContent = ft.nature;
+      renderForceTable();
+      checkS2Done();
+    });
+    fbWrap.appendChild(b);
+  });
+  document.getElementById("ftTitle").textContent = `Worksheet Table — ${forceTypes[0].name}`;
+  document.getElementById("ftDesc").textContent = forceTypes[0].nature;
+  renderForceTable();
+
+  function checkS2Done() {
+    if (seenForces.size >= 7 && springExplored) markDone("s2");
+  }
+
+  const cFT = document.getElementById("cForceType");
+  const ctxFT = cFT.getContext("2d");
+
+  function drawForceTypeScene(t) {
+    const w = cFT.width, h = cFT.height;
+    ctxFT.clearRect(0, 0, w, h);
+    const ink = cssVar("--ink");
+    const muted = cssVar("--muted");
+    ctxFT.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
+    ctxFT.textAlign = "center";
+
+    if (activeForce === "contact") {
+      const press = Math.sin(t * 0.004) * 6;
+      // table
+      ctxFT.fillStyle = "#CBD5E1"; ctxFT.fillRect(90, 185, 500, 18);
+      // book pressing down
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(265, 130 + press * 0.4, 150, 55 - press * 0.4);
+      ctxFT.fillStyle = "#fff"; ctxFT.fillText("BOOK ON TABLE", 340, 163);
+      drawArrow(ctxFT, 310, 185, 310, 238, "#DC2626", 4);
+      drawArrow(ctxFT, 370, 185, 370, 100, "#059669", 4);
+      ctxFT.fillStyle = "#059669"; ctxFT.fillText("Normal Contact Push (↑)", 475, 118);
+      ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("Downward Push on Table (↓)", 200, 238);
+    } else if (activeForce === "weight") {
+      // Earth arc
+      ctxFT.fillStyle = "#16A34A";
+      ctxFT.beginPath(); ctxFT.arc(340, 490, 280, Math.PI, 0); ctxFT.fill();
+      ctxFT.fillStyle = "#fff"; ctxFT.fillText("EARTH", 340, 248);
+      // falling apple loop
+      const p = ((t * 0.0007) % 1);
+      const ay = 48 + p * p * 125;
+      ctxFT.fillStyle = "#DC2626";
+      ctxFT.beginPath(); ctxFT.arc(340, ay, 18, 0, Math.PI * 2); ctxFT.fill();
+      drawArrow(ctxFT, 340, ay + 20, 340, ay + 68, "#7A1624", 4);
+      ctxFT.fillStyle = ink; ctxFT.fillText("Weight (Gravitational Pull)", 475, ay + 48);
+    } else if (activeForce === "friction") {
+      // rough floor
+      ctxFT.fillStyle = "#94A3B8"; ctxFT.fillRect(60, 190, 560, 16);
+      ctxFT.strokeStyle = "#475569"; ctxFT.lineWidth = 2;
+      for (let x = 70; x < 610; x += 14) {
+        ctxFT.beginPath(); ctxFT.moveTo(x, 190); ctxFT.lineTo(x + 7, 184); ctxFT.lineTo(x + 14, 190); ctxFT.stroke();
+      }
+      const bx = 140 + ((t * 0.07) % 320);
+      ctxFT.fillStyle = "#D97706"; ctxFT.fillRect(bx, 126, 100, 62);
+      ctxFT.fillStyle = "#fff"; ctxFT.fillText("CRATE", bx + 50, 162);
+      drawArrow(ctxFT, bx + 100, 157, bx + 175, 157, "#2563EB", 4);
+      drawArrow(ctxFT, bx, 184, bx - 78, 184, "#DC2626", 4);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillText("Motion →", bx + 140, 144);
+      ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("← Friction", bx - 42, 170);
+    } else if (activeForce === "tension") {
+      const stretch = 14 + Math.sin(t * 0.004) * 10;
+      const lx = 190 - stretch, rx = 490 + stretch;
+      // hands/anchors
+      ctxFT.fillStyle = "#475569";
+      ctxFT.fillRect(lx - 24, 110, 24, 56);
+      ctxFT.fillRect(rx, 110, 24, 56);
+      // stretched rope/spring
+      ctxFT.strokeStyle = "#D97706"; ctxFT.lineWidth = 5;
+      ctxFT.beginPath(); ctxFT.moveTo(lx, 138); ctxFT.lineTo(rx, 138); ctxFT.stroke();
+      // tension arrows at both ends
+      drawArrow(ctxFT, lx + 12, 110, lx + 82, 110, "#7C3AED", 4);
+      drawArrow(ctxFT, rx - 12, 110, rx - 82, 110, "#7C3AED", 4);
+      ctxFT.fillStyle = "#7C3AED";
+      ctxFT.fillText("Tension →", lx + 50, 96);
+      ctxFT.fillText("← Tension", rx - 50, 96);
+      ctxFT.fillStyle = muted; ctxFT.fillText("Stretched rope pulls inward at BOTH ends", 340, 200);
+    } else if (activeForce === "resistance") {
+      // fluid cylinder (oil)
+      ctxFT.fillStyle = "rgba(245, 158, 11, 0.24)";
+      ctxFT.strokeStyle = "#D97706"; ctxFT.lineWidth = 2.5;
+      ctxFT.fillRect(240, 40, 200, 205); ctxFT.strokeRect(240, 40, 200, 205);
+      const sy = 70 + ((t * 0.045) % 135);
+      ctxFT.fillStyle = "#1E293B";
+      ctxFT.beginPath(); ctxFT.arc(340, sy, 16, 0, Math.PI * 2); ctxFT.fill();
+      drawArrow(ctxFT, 340, sy + 18, 340, sy + 56, "#DC2626", 3.5);
+      drawArrow(ctxFT, 340, sy - 18, 340, sy - 56, "#2563EB", 3.5);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillText("Fluid Resistance / Drag (↑)", 540, sy - 30);
+      ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("Weight (↓)", 540, sy + 40);
+      ctxFT.fillStyle = "#B45309"; ctxFT.fillText("FLUID (OIL / AIR)", 340, 232);
+    } else if (activeForce === "electric") {
+      const gap = 85 + Math.sin(t * 0.004) * 32;
+      const x1 = 340 - gap, x2 = 340 + gap;
+      ctxFT.fillStyle = "#DC2626"; ctxFT.beginPath(); ctxFT.arc(x1, 135, 28, 0, Math.PI * 2); ctxFT.fill();
+      ctxFT.fillStyle = "#2563EB"; ctxFT.beginPath(); ctxFT.arc(x2, 135, 28, 0, Math.PI * 2); ctxFT.fill();
+      ctxFT.fillStyle = "#fff"; ctxFT.font = "700 24px sans-serif";
+      ctxFT.fillText("+", x1, 143); ctxFT.fillText("−", x2, 143);
+      drawArrow(ctxFT, x1 + 32, 135, x1 + 78, 135, "#059669", 4);
+      drawArrow(ctxFT, x2 - 32, 135, x2 - 78, 135, "#059669", 4);
+      ctxFT.fillStyle = ink; ctxFT.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
+      ctxFT.fillText("Opposite charges attract (like charges repel)", 340, 215);
+    } else if (activeForce === "magnetic") {
+      const gap = 65 + Math.sin(t * 0.004) * 28;
+      // Magnet 1 (N-S)
+      ctxFT.fillStyle = "#DC2626"; ctxFT.fillRect(210 - gap, 110, 60, 44);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(270 - gap, 110, 60, 44);
+      // Magnet 2 (N-S)
+      ctxFT.fillStyle = "#DC2626"; ctxFT.fillRect(350 + gap, 110, 60, 44);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(410 + gap, 110, 60, 44);
+      ctxFT.fillStyle = "#fff"; ctxFT.font = "700 18px sans-serif";
+      ctxFT.fillText("N", 240 - gap, 138); ctxFT.fillText("S", 300 - gap, 138);
+      ctxFT.fillText("N", 380 + gap, 138); ctxFT.fillText("S", 440 + gap, 138);
+      drawArrow(ctxFT, 330 - gap + 6, 132, 330 - gap + 48, 132, "#059669", 3.5);
+      drawArrow(ctxFT, 350 + gap - 6, 132, 350 + gap - 48, 132, "#059669", 3.5);
+      ctxFT.fillStyle = ink; ctxFT.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
+      ctxFT.fillText("Unlike poles (S & N) pull together", 340, 212);
+    }
+  }
+
+  /* Newton Meter (Spring Scale) */
+  const cSpring = document.getElementById("cSpring");
+  const ctxSpr = cSpring.getContext("2d");
+  let targetMass = 0, currStretch = 0, sprVel = 0;
+
+  document.getElementById("massBtns").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("massBtns").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      targetMass = Number(btn.dataset.g);
+      if (targetMass > 0) {
+        springExplored = true;
+        const el = document.getElementById("clueNewton");
+        el.textContent = "newton (N)"; el.classList.add("revealed");
+        checkS2Done();
+      }
+    });
+  });
+
+  function drawSpringScene() {
+    const w = cSpring.width, h = cSpring.height;
+    ctxSpr.clearRect(0, 0, w, h);
+    const targetN = targetMass / 100; // 100 g ≈ 1 N
+    const targetExt = targetN * 9.5;
+    sprVel += (targetExt - currStretch) * 0.14;
+    sprVel *= 0.78;
+    currStretch += sprVel;
+
+    const ink = cssVar("--ink");
+    const muted = cssVar("--muted");
+
+    // top bar
+    ctxSpr.fillStyle = "#475569"; ctxSpr.fillRect(110, 12, 140, 10);
+    // meter casing
+    ctxSpr.fillStyle = cssVar("--panel");
+    ctxSpr.strokeStyle = cssVar("--line");
+    ctxSpr.lineWidth = 2;
+    ctxSpr.fillRect(148, 28, 64, 142);
+    ctxSpr.strokeRect(148, 28, 64, 142);
+
+    // scale markings 0..10 N
+    ctxSpr.font = "700 11px 'Atkinson Hyperlegible', sans-serif";
+    ctxSpr.textAlign = "left";
+    for (let n = 0; n <= 10; n += 2) {
+      const y = 46 + n * 9.5;
+      ctxSpr.strokeStyle = muted; ctxSpr.lineWidth = 1.5;
+      ctxSpr.beginPath(); ctxSpr.moveTo(192, y); ctxSpr.lineTo(206, y); ctxSpr.stroke();
+      ctxSpr.fillStyle = ink; ctxSpr.fillText(`${n} N`, 218, y + 4);
+    }
+
+    // coiled spring inside
+    const topY = 34, botY = 46 + currStretch;
+    ctxSpr.strokeStyle = "#2563EB"; ctxSpr.lineWidth = 2.5;
+    ctxSpr.beginPath(); ctxSpr.moveTo(180, topY);
+    const coils = 8;
+    for (let i = 1; i <= coils; i++) {
+      const y = topY + ((botY - topY) * i) / coils;
+      const x = 180 + (i % 2 === 0 ? -9 : 9);
+      ctxSpr.lineTo(x, y);
+    }
+    ctxSpr.lineTo(180, botY); ctxSpr.stroke();
+
+    // pointer needle
+    ctxSpr.fillStyle = "#DC2626";
+    ctxSpr.fillRect(160, botY - 2, 42, 4);
+
+    // rod + hook
+    const hookY = 175 + currStretch * 0.35;
+    ctxSpr.strokeStyle = ink; ctxSpr.lineWidth = 2.5;
+    ctxSpr.beginPath(); ctxSpr.moveTo(180, botY); ctxSpr.lineTo(180, hookY); ctxSpr.stroke();
+
+    // hanging mass block
+    if (targetMass > 0) {
+      const bw = 38 + targetMass * 0.025, bh = 26 + targetMass * 0.015;
+      ctxSpr.fillStyle = "#7A1624";
+      ctxSpr.fillRect(180 - bw / 2, hookY, bw, bh);
+      ctxSpr.fillStyle = "#fff";
+      ctxSpr.font = "700 12px 'Atkinson Hyperlegible', sans-serif";
+      ctxSpr.textAlign = "center";
+      ctxSpr.fillText(`${targetMass} g`, 180, hookY + bh / 2 + 4);
+    }
+
+    // readout text
+    ctxSpr.fillStyle = ink;
+    ctxSpr.font = "700 16px 'Atkinson Hyperlegible', sans-serif";
+    ctxSpr.textAlign = "left";
+    ctxSpr.fillText(`Reading: ${targetN.toFixed(1)} N`, 16, 102);
+    ctxSpr.fillStyle = muted;
+    ctxSpr.font = "400 12px 'Atkinson Hyperlegible', sans-serif";
+    ctxSpr.fillText(targetMass === 100 ? "100 g ≈ 1 N!" : "100 g ≈ 1 N", 16, 122);
+  }
+
+  /* =====================================================================
+     STATION 3: SCALARS VS VECTORS SORTER
+     ===================================================================== */
+  const sortItems = [
+    { word: "distance", type: "scalar", hint: "e.g., '500 m' — total path length, no direction needed." },
+    { word: "displacement", type: "vector", hint: "e.g., '500 m North' — straight-line distance AND direction." },
+    { word: "speed", type: "scalar", hint: "e.g., '60 km/h' — how fast only." },
+    { word: "velocity", type: "vector", hint: "e.g., '60 km/h East' — speed in a specific direction." },
+    { word: "energy", type: "scalar", hint: "e.g., '250 J' — has magnitude only." },
+    { word: "force", type: "vector", hint: "e.g., '15 N downward' — always pushes or pulls in a direction." },
+    { word: "time", type: "scalar", hint: "e.g., '12 seconds' — magnitude only." },
+    { word: "acceleration", type: "vector", hint: "e.g., '9.8 m/s² downward' — rate of change of velocity." },
+    { word: "volume", type: "scalar", hint: "e.g., '2.5 L' — space occupied, no direction." },
+    { word: "density", type: "scalar", hint: "e.g., '1000 kg/m³' — mass per unit volume." },
+    { word: "power", type: "scalar", hint: "e.g., '100 W' — rate of energy transfer, no direction." }
+  ];
+  let sortIdx = 0, scCount = 0, vcCount = 0;
+
+  function renderSortCard() {
+    if (sortIdx >= sortItems.length) {
+      document.getElementById("sortCounter").textContent = "All 11 Quantities Sorted!";
+      document.getElementById("sortWord").textContent = "🎉 Great Job!";
+      document.getElementById("sortHint").textContent = "Copy the completed Scalar and Vector lists into your worksheet table.";
+      document.getElementById("btnPickScalar").disabled = true;
+      document.getElementById("btnPickVector").disabled = true;
+      // unlock definitions
+      const unlocks = [
+        ["cS1", "physical"], ["cS2", "magnitude"],
+        ["cV1", "physical"], ["cV2", "magnitude"], ["cV3", "direction"],
+        ["cA1", "magnitude"], ["cA2", "direction"], ["cA3", "resultant vector"]
+      ];
+      unlocks.forEach(([id, txt]) => {
+        const el = document.getElementById(id); el.textContent = txt; el.classList.add("revealed");
+      });
+      markDone("s3");
+      return;
+    }
+    const item = sortItems[sortIdx];
+    document.getElementById("sortCounter").textContent = `Quantity ${sortIdx + 1} of ${sortItems.length}`;
+    document.getElementById("sortWord").textContent = item.word;
+    document.getElementById("sortHint").textContent = item.hint;
+    document.getElementById("btnPickScalar").disabled = false;
+    document.getElementById("btnPickVector").disabled = false;
+  }
+
+  function handleSort(choice) {
+    if (sortIdx >= sortItems.length) return;
+    const item = sortItems[sortIdx];
+    const fb = document.getElementById("sortFeedback");
+    if (choice === item.type) {
+      fb.className = "feedback ok";
+      fb.textContent = `✓ Correct! "${item.word}" is a ${item.type}.`;
+      const chip = document.createElement("span");
+      chip.className = `chip ${item.type}`;
+      chip.textContent = item.word;
+      if (item.type === "scalar") {
+        document.getElementById("scalarChips").appendChild(chip);
+        scCount++; document.getElementById("scalarCount").textContent = `${scCount} / 7`;
+      } else {
+        document.getElementById("vectorChips").appendChild(chip);
+        vcCount++; document.getElementById("vectorCount").textContent = `${vcCount} / 4`;
+      }
+      sortIdx++;
+      renderSortCard();
+    } else {
+      fb.className = "feedback bad";
+      fb.textContent = `✗ Not quite — think: does "${item.word}" need a direction? Try again!`;
+    }
+  }
+  document.getElementById("btnPickScalar").addEventListener("click", () => handleSort("scalar"));
+  document.getElementById("btnPickVector").addEventListener("click", () => handleSort("vector"));
+  document.getElementById("btnResetSort").addEventListener("click", () => {
+    sortIdx = 0; scCount = 0; vcCount = 0;
+    document.getElementById("scalarChips").innerHTML = "";
+    document.getElementById("vectorChips").innerHTML = "";
+    document.getElementById("scalarCount").textContent = "0 / 7";
+    document.getElementById("vectorCount").textContent = "0 / 4";
+    document.getElementById("sortFeedback").textContent = "";
+    renderSortCard();
+  });
+  renderSortCard();
+
+  /* =====================================================================
+     STATION 4: PARALLEL FORCES (1D TRACK)
+     ===================================================================== */
+  const cPar = document.getElementById("cParallel");
+  const ctxPar = cPar.getContext("2d");
+  const slF1 = document.getElementById("slF1");
+  const slF2 = document.getElementById("slF2");
+  let par = { x: 340, v: 0, running: false };
+  const parVisited = new Set(["ex1"]);
+
+  function updateParUI() {
+    const f1 = Number(slF1.value), f2 = Number(slF2.value);
+    const res = f1 + f2;
+    document.getElementById("outF1").textContent = f1 === 0 ? "0 N" : `${f1 > 0 ? "+" : ""}${f1} N (${f1 > 0 ? "Right" : "Left"})`;
+    document.getElementById("outF2").textContent = f2 === 0 ? "0 N" : `${f2 > 0 ? "+" : ""}${f2} N (${f2 > 0 ? "Right" : "Left"})`;
+    document.getElementById("parCalc").textContent = `(${f1} N) + (${f2} N)`;
+    document.getElementById("parRes").textContent = res === 0 ? "0 N" : `${Math.abs(res)} N ${res > 0 ? "→" : "←"}`;
+    document.getElementById("parState").textContent = res === 0 ? "Equilibrium (No Accel.)" : res > 0 ? "Accelerates Right →" : "← Accelerates Left";
+  }
+
+  document.getElementById("parPresets").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("parPresets").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      const p = btn.dataset.p;
+      parVisited.add(p);
+      if (p === "ex1") { slF1.value = 3; slF2.value = 5; document.getElementById("tEx1").innerHTML = "<strong>8 N →</strong>"; }
+      if (p === "ex2") { slF1.value = -3; slF2.value = 5; document.getElementById("tEx2").innerHTML = "<strong>2 N →</strong>"; }
+      if (p === "ex3") { slF1.value = -3; slF2.value = 3; document.getElementById("tEx3").innerHTML = "<strong>0 N (Equilibrium)</strong>"; }
+      par = { x: 340, v: 0, running: false };
+      updateParUI();
+      if (parVisited.size >= 3) markDone("s4");
+    });
+  });
+
+  [slF1, slF2].forEach(s => s.addEventListener("input", () => { par.v = 0; par.running = false; updateParUI(); }));
+  document.getElementById("btnParRun").addEventListener("click", () => {
+    par.running = true;
+    if (parVisited.size >= 3) markDone("s4");
+  });
+  document.getElementById("btnParReset").addEventListener("click", () => { par = { x: 340, v: 0, running: false }; });
+  updateParUI();
+
+  function drawParallelScene() {
+    const w = cPar.width, h = cPar.height;
+    ctxPar.clearRect(0, 0, w, h);
+    const f1 = Number(slF1.value), f2 = Number(slF2.value), res = f1 + f2;
+    if (par.running) {
+      par.v += res * 0.015;
+      par.x += par.v;
+      if (par.x < 75) { par.x = 75; par.v = 0; par.running = false; }
+      if (par.x > w - 75) { par.x = w - 75; par.v = 0; par.running = false; }
+    }
+
+    const ink = cssVar("--ink");
+    const scale = 18;
+    // track
+    ctxPar.fillStyle = "#CBD5E1"; ctxPar.fillRect(30, 175, w - 60, 10);
+    // block
+    const bw = 90, bh = 58, bx = par.x - bw / 2, by = 175 - bh;
+    ctxPar.fillStyle = "#4ADE80"; ctxPar.strokeStyle = "#14532D"; ctxPar.lineWidth = 2.5;
+    ctxPar.fillRect(bx, by, bw, bh); ctxPar.strokeRect(bx, by, bw, bh);
+    ctxPar.fillStyle = "#14532D"; ctxPar.font = "700 14px 'Atkinson Hyperlegible', sans-serif"; ctxPar.textAlign = "center";
+    ctxPar.fillText("OBJECT", par.x, by + 34);
+
+    // Force 1 arrow
+    if (f1 !== 0) {
+      const startX = f1 > 0 ? bx + bw : bx;
+      const endX = startX + f1 * scale;
+      drawArrow(ctxPar, startX, by + 18, endX, by + 18, "#059669", 3.5);
+      ctxPar.fillStyle = "#059669";
+      ctxPar.fillText(`${Math.abs(f1)} N`, (startX + endX) / 2, by + 10);
+    }
+    // Force 2 arrow
+    if (f2 !== 0) {
+      const startX = f2 > 0 ? bx + bw : bx;
+      const endX = startX + f2 * scale;
+      drawArrow(ctxPar, startX, by + 44, endX, by + 44, "#2563EB", 3.5);
+      ctxPar.fillStyle = "#2563EB";
+      ctxPar.fillText(`${Math.abs(f2)} N`, (startX + endX) / 2, by + 64);
+    }
+
+    // Resultant section below
+    if (document.getElementById("chkShowRes").checked) {
+      ctxPar.fillStyle = ink; ctxPar.font = "700 13px 'Atkinson Hyperlegible', sans-serif"; ctxPar.textAlign = "left";
+      ctxPar.fillText("RESULTANT FORCE:", 36, 250);
+      if (res === 0) {
+        ctxPar.fillStyle = "#7C3AED";
+        ctxPar.fillText("0 N — Balanced Forces (Equilibrium)", 172, 250);
+      } else {
+        const sx = par.x, ex = sx + res * scale;
+        drawDoubleArrow(ctxPar, sx, 246, ex, 246, "#D97706", 4);
+        ctxPar.fillStyle = "#D97706"; ctxPar.textAlign = "center";
+        ctxPar.fillText(`Resultant = ${Math.abs(res)} N ${res > 0 ? "→" : "←"}`, (sx + ex) / 2, 272);
+      }
+    }
+  }
+
+  /* =====================================================================
+     STATION 5: NON-PARALLEL VECTORS (PARALLELOGRAM & TIP-TO-TAIL)
+     ===================================================================== */
+  const cVec = document.getElementById("cVector");
+  const ctxVec = cVec.getContext("2d");
+  let vecMethod = "para";
+  let vecStep = 3;
+  let vecAnim = 1; // 0..3 progress when animating
+  let vecAnimating = false;
+  const vecSeen = new Set(["para"]);
+
+  const paraStepsHtml = [
+    `<strong>Step 1:</strong> Using scale <strong>1 cm : 1 N</strong>, draw arrows <strong>OA</strong> and <strong>OB</strong> from origin O at their angles.`,
+    `<strong>Step 2:</strong> Complete the parallelogram <strong>OACB</strong> with dashed line AC parallel to OB, and BC parallel to OA.`,
+    `<strong>Step 3:</strong> Draw the diagonal <strong>OC</strong> from O to C. Measure its length and angle to the horizontal!`
+  ];
+  const tipStepsHtml = [
+    `<strong>Step 1:</strong> Using scale <strong>1 cm : 5 N</strong>, draw arrow <strong>OA</strong> vertically upward (3 cm = 15 N).`,
+    `<strong>Step 2:</strong> Place the tail of arrow <strong>AB</strong> (4 cm = 20 N) at the <strong>tip</strong> of OA.`,
+    `<strong>Step 3:</strong> Join start point <strong>O</strong> to end point <strong>B</strong>. Measure OB (5 cm = 25 N) and angle θ from the vertical!`
+  ];
+
+  function renderVecSteps() {
+    const list = document.getElementById("vecStepsList");
+    const arr = vecMethod === "para" ? paraStepsHtml : tipStepsHtml;
+    document.getElementById("vecStepsTitle").textContent = vecMethod === "para" ? "Parallelogram Method Steps" : "Tip-to-Tail Method Steps";
+    list.innerHTML = arr.map((txt, i) => `<div class="step-item ${vecStep >= i + 1 ? "active" : ""}">${txt}</div>`).join("");
+  }
+
+  document.getElementById("vecMethodSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("vecMethodSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      vecMethod = btn.dataset.m;
+      vecSeen.add(vecMethod);
+      document.getElementById("paraControls").hidden = vecMethod !== "para";
+      document.getElementById("tipControls").hidden = vecMethod !== "tip";
+      vecStep = 3; vecAnim = 3; vecAnimating = false;
+      renderVecSteps();
+      if (vecSeen.size >= 2) markDone("s5");
+    });
+  });
+
+  document.getElementById("btnVecPlay").addEventListener("click", () => {
+    vecAnim = 0; vecAnimating = true; vecStep = 1; renderVecSteps();
+    if (vecSeen.size >= 2) markDone("s5");
+  });
+  document.getElementById("btnVecS1").addEventListener("click", () => { vecAnimating = false; vecStep = 1; vecAnim = 1; renderVecSteps(); });
+  document.getElementById("btnVecS2").addEventListener("click", () => { vecAnimating = false; vecStep = 2; vecAnim = 2; renderVecSteps(); });
+  document.getElementById("btnVecS3").addEventListener("click", () => { vecAnimating = false; vecStep = 3; vecAnim = 3; renderVecSteps(); });
+
+  document.getElementById("btnResetPara").addEventListener("click", () => {
+    document.getElementById("pF1").value = 5; document.getElementById("pA1").value = 40;
+    document.getElementById("pF2").value = 3; document.getElementById("pA2").value = 20;
+  });
+  document.getElementById("btnResetTip").addEventListener("click", () => {
+    document.getElementById("tF1").value = 15; document.getElementById("tF2").value = 20;
+  });
+  renderVecSteps();
+
+  function drawVectorScene() {
+    const w = cVec.width, h = cVec.height;
+    ctxVec.clearRect(0, 0, w, h);
+    if (vecAnimating) {
+      vecAnim += 0.022;
+      vecStep = Math.min(3, Math.floor(vecAnim) + 1);
+      renderVecSteps();
+      if (vecAnim >= 3) { vecAnim = 3; vecStep = 3; vecAnimating = false; }
+    }
+    const ink = cssVar("--ink");
+    const muted = cssVar("--muted");
+    const showProt = document.getElementById("chkProtractor").checked;
+
+    if (vecMethod === "para") {
+      const f1 = Number(document.getElementById("pF1").value);
+      const a1 = Number(document.getElementById("pA1").value);
+      const f2 = Number(document.getElementById("pF2").value);
+      const a2 = Number(document.getElementById("pA2").value);
+      document.getElementById("pF1Out").textContent = `${f1} N`;
+      document.getElementById("pA1Out").textContent = `${a1}°`;
+      document.getElementById("pF2Out").textContent = `${f2} N`;
+      document.getElementById("pA2Out").textContent = `${a2}°`;
+
+      const ox = 115, oy = 250, pxPerN = 52;
+      const r1 = a1 * Math.PI / 180, r2 = -a2 * Math.PI / 180;
+      const ax = ox + f1 * pxPerN * Math.cos(r1), ay = oy - f1 * pxPerN * Math.sin(r1);
+      const bx = ox + f2 * pxPerN * Math.cos(r2), by = oy - f2 * pxPerN * Math.sin(r2);
+      const cx = ax + (bx - ox), cy = ay + (by - oy);
+
+      const rx = f1 * Math.cos(r1) + f2 * Math.cos(r2);
+      const ry = f1 * Math.sin(r1) + f2 * Math.sin(r2);
+      const rMag = Math.hypot(rx, ry);
+      const rDeg = Math.atan2(ry, rx) * 180 / Math.PI;
+
+      document.getElementById("vecScale").textContent = "1 cm : 1 N";
+      document.getElementById("vecLen").textContent = `${rMag.toFixed(1)} cm`;
+      document.getElementById("vecMag").textContent = `${rMag.toFixed(1)} N`;
+      document.getElementById("vecAng").textContent = `${Math.abs(rDeg).toFixed(0)}° ${rDeg >= 0 ? "above" : "below"} horiz.`;
+
+      // horizontal reference line
+      ctxVec.save();
+      ctxVec.strokeStyle = "#DB2777"; ctxVec.lineWidth = 2; ctxVec.setLineDash([7, 6]);
+      ctxVec.beginPath(); ctxVec.moveTo(ox, oy); ctxVec.lineTo(w - 40, oy); ctxVec.stroke();
+      ctxVec.restore();
+
+      // protractor arc
+      if (showProt) {
+        ctxVec.save();
+        ctxVec.strokeStyle = "rgba(37,99,235,0.28)"; ctxVec.lineWidth = 1.5;
+        ctxVec.beginPath(); ctxVec.arc(ox, oy, 75, -Math.PI / 2, Math.PI / 2); ctxVec.stroke();
+        ctxVec.fillStyle = muted; ctxVec.font = "400 11px sans-serif";
+        ctxVec.fillText(`${a1}°`, ox + 52, oy - 22);
+        ctxVec.fillText(`${a2}°`, ox + 52, oy + 20);
+        ctxVec.restore();
+      }
+
+      // Step 1: OA and OB
+      const p1 = Math.min(1, vecAnim);
+      drawArrow(ctxVec, ox, oy, ox + (ax - ox) * p1, oy + (ay - oy) * p1, "#7C3AED", 3.5);
+      drawArrow(ctxVec, ox, oy, ox + (bx - ox) * p1, oy + (by - oy) * p1, "#7C3AED", 3.5);
+      ctxVec.fillStyle = ink; ctxVec.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
+      ctxVec.fillText("O", ox - 18, oy + 5);
+      if (p1 > 0.85) {
+        ctxVec.fillText("A", ax + 6, ay - 6);
+        ctxVec.fillText("B", bx + 6, by + 16);
+        ctxVec.fillStyle = "#7C3AED";
+        ctxVec.fillText(`${f1} N`, (ox + ax) / 2 - 24, (oy + ay) / 2 - 8);
+        ctxVec.fillText(`${f2} N`, (ox + bx) / 2 - 14, (oy + by) / 2 + 20);
+      }
+
+      // Step 2: dashed parallel sides AC and BC
+      if (vecAnim > 1) {
+        const p2 = Math.min(1, vecAnim - 1);
+        ctxVec.save();
+        ctxVec.strokeStyle = "#059669"; ctxVec.lineWidth = 2.5; ctxVec.setLineDash([7, 5]);
+        ctxVec.beginPath(); ctxVec.moveTo(ax, ay); ctxVec.lineTo(ax + (cx - ax) * p2, ay + (cy - ay) * p2); ctxVec.stroke();
+        ctxVec.beginPath(); ctxVec.moveTo(bx, by); ctxVec.lineTo(bx + (cx - bx) * p2, by + (cy - by) * p2); ctxVec.stroke();
+        ctxVec.restore();
+        if (p2 > 0.9) { ctxVec.fillStyle = ink; ctxVec.fillText("C", cx + 10, cy + 4); }
+      }
+
+      // Step 3: Resultant diagonal OC
+      if (vecAnim > 2) {
+        const p3 = Math.min(1, vecAnim - 2);
+        drawDoubleArrow(ctxVec, ox, oy, ox + (cx - ox) * p3, oy + (cy - oy) * p3, "#D97706", 4);
+        if (p3 > 0.85) {
+          ctxVec.fillStyle = "#D97706";
+          ctxVec.fillText(`Resultant = ${rMag.toFixed(1)} N (${Math.abs(rDeg).toFixed(0)}°)`, (ox + cx) / 2 - 10, (oy + cy) / 2 - 12);
+        }
+      }
+    } else {
+      // TIP-TO-TAIL METHOD
+      const f1 = Number(document.getElementById("tF1").value); // vertical up
+      const f2 = Number(document.getElementById("tF2").value); // horizontal right
+      document.getElementById("tF1Out").textContent = `${f1} N`;
+      document.getElementById("tF2Out").textContent = `${f2} N`;
+
+      const ox = 170, oy = 335, pxPerN = 10.5;
+      const ax = ox, ay = oy - f1 * pxPerN;
+      const bx = ax + f2 * pxPerN, by = ay;
+      const rMag = Math.hypot(f1, f2);
+      const thetaVert = Math.atan2(f2, f1) * 180 / Math.PI;
+
+      document.getElementById("vecScale").textContent = "1 cm : 5 N";
+      document.getElementById("vecLen").textContent = `${(rMag / 5).toFixed(1)} cm`;
+      document.getElementById("vecMag").textContent = `${rMag.toFixed(1)} N`;
+      document.getElementById("vecAng").textContent = `θ = ${thetaVert.toFixed(0)}° to vertical`;
+
+      // Step 1: OA upward
+      const p1 = Math.min(1, vecAnim);
+      drawArrow(ctxVec, ox, oy, ox, oy + (ay - oy) * p1, "#7C3AED", 3.5);
+      ctxVec.fillStyle = ink; ctxVec.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
+      ctxVec.fillText("O", ox - 18, oy + 12);
+      if (p1 > 0.85) {
+        ctxVec.fillText("A", ax - 20, ay + 4);
+        ctxVec.fillStyle = "#7C3AED";
+        ctxVec.fillText(`${f1} N`, ox - 56, (oy + ay) / 2 + 5);
+      }
+
+      // Step 2: AB rightward from tip of OA
+      if (vecAnim > 1) {
+        const p2 = Math.min(1, vecAnim - 1);
+        drawArrow(ctxVec, ax, ay, ax + (bx - ax) * p2, ay, "#059669", 3.5);
+        // right-angle square
+        ctxVec.strokeStyle = muted; ctxVec.lineWidth = 1.5;
+        ctxVec.strokeRect(ax, ay, 14, 14);
+        if (p2 > 0.85) {
+          ctxVec.fillStyle = ink; ctxVec.fillText("B", bx + 10, by + 5);
+          ctxVec.fillStyle = "#059669"; ctxVec.fillText(`${f2} N`, (ax + bx) / 2 - 14, ay - 12);
+        }
+      }
+
+      // Step 3: Resultant OB
+      if (vecAnim > 2) {
+        const p3 = Math.min(1, vecAnim - 2);
+        drawDoubleArrow(ctxVec, ox, oy, ox + (bx - ox) * p3, oy + (by - oy) * p3, "#D97706", 4);
+        if (showProt && p3 > 0.85) {
+          ctxVec.save();
+          ctxVec.strokeStyle = "#D97706"; ctxVec.lineWidth = 2;
+          ctxVec.beginPath(); ctxVec.arc(ox, oy, 46, -Math.PI / 2, -Math.PI / 2 + thetaVert * Math.PI / 180); ctxVec.stroke();
+          ctxVec.fillStyle = "#D97706"; ctxVec.fillText(`θ = ${thetaVert.toFixed(0)}°`, ox + 16, oy - 56);
+          ctxVec.restore();
+        }
+        if (p3 > 0.85) {
+          ctxVec.fillStyle = "#D97706";
+          ctxVec.fillText(`Resultant = ${rMag.toFixed(1)} N`, (ox + bx) / 2 + 12, (oy + by) / 2 + 22);
+        }
+      }
+    }
+  }
+
+  /* =====================================================================
+     STATION 6: RIVER BOAT & STUCK LORRY MISSIONS
+     ===================================================================== */
+  const missionSeen = new Set(["river"]);
+  document.getElementById("missionSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("missionSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      const m = btn.dataset.ms;
+      missionSeen.add(m);
+      document.getElementById("missionRiver").hidden = m !== "river";
+      document.getElementById("riverSideCard").hidden = m !== "river";
+      document.getElementById("missionLorry").hidden = m !== "lorry";
+      document.getElementById("lorrySideCard").hidden = m !== "lorry";
+    });
+  });
+
+  // Mission A: River Boat
+  const cRiv = document.getElementById("cRiver");
+  const ctxRiv = cRiv.getContext("2d");
+  const slBoatSpd = document.getElementById("slBoatSpd");
+  const slRivSpd = document.getElementById("slRivSpd");
+  let rivBoatX = 110, rivRunning = false;
+
+  function updateRivUI() {
+    const vb = Number(slBoatSpd.value), vr = Number(slRivSpd.value);
+    const vres = vb - vr;
+    document.getElementById("outBoatSpd").textContent = `${vb.toFixed(1)} m/s`;
+    document.getElementById("outRivSpd").textContent = `${vr.toFixed(1)} m/s`;
+    document.getElementById("rivBoatOut").textContent = `${vb.toFixed(1)} m/s →`;
+    document.getElementById("rivFlowOut").textContent = `${vr.toFixed(1)} m/s ←`;
+    document.getElementById("rivResOut").textContent = Math.abs(vres) < 0.05 ? "0.0 m/s (Stationary)" : `${Math.abs(vres).toFixed(1)} m/s ${vres > 0 ? "→" : "←"}`;
+  }
+  [slBoatSpd, slRivSpd].forEach(s => s.addEventListener("input", updateRivUI));
+  document.getElementById("btnRivDefaults").addEventListener("click", () => { slBoatSpd.value = 1.0; slRivSpd.value = 0.5; updateRivUI(); });
+  document.getElementById("btnRiverGo").addEventListener("click", () => {
+    rivRunning = true;
+    const el = document.getElementById("clueRiv"); el.textContent = "0.5 m s⁻¹"; el.classList.add("revealed");
+    if (lorryDone) markDone("s6");
+  });
+  document.getElementById("btnRiverReset").addEventListener("click", () => { rivBoatX = 110; rivRunning = false; });
+  updateRivUI();
+
+  function drawRiverScene(t) {
+    const w = cRiv.width, h = cRiv.height;
+    const vb = Number(slBoatSpd.value), vr = Number(slRivSpd.value), vres = vb - vr;
+    if (rivRunning) {
+      rivBoatX += vres * 1.5;
+      if (rivBoatX > w - 105) { rivBoatX = w - 105; rivRunning = false; }
+      if (rivBoatX < 85) { rivBoatX = 85; rivRunning = false; }
+    }
+    // banks
+    ctxRiv.fillStyle = "#86EFAC"; ctxRiv.fillRect(0, 0, w, 45); ctxRiv.fillRect(0, h - 45, w, 45);
+    // river
+    ctxRiv.fillStyle = "#38BDF8"; ctxRiv.fillRect(0, 45, w, h - 90);
+    // flowing water streaks (right to left)
+    ctxRiv.strokeStyle = "rgba(255,255,255,0.55)"; ctxRiv.lineWidth = 2.5;
+    for (let i = 0; i < 16; i++) {
+      const rowY = 65 + (i % 5) * 38;
+      const offset = ((t * 0.08 * Math.max(0.2, vr) + i * 97) % (w + 60));
+      const x = w + 30 - offset;
+      ctxRiv.beginPath(); ctxRiv.moveTo(x, rowY); ctxRiv.lineTo(x - 36, rowY); ctxRiv.stroke();
+    }
+    // A & B markers
+    ctxRiv.fillStyle = "#14532D"; ctxRiv.font = "700 22px 'Atkinson Hyperlegible', sans-serif";
+    ctxRiv.textAlign = "left"; ctxRiv.fillText("A", 24, 152);
+    ctxRiv.textAlign = "right"; ctxRiv.fillText("B", w - 24, 152);
+
+    // boat
+    ctxRiv.save();
+    ctxRiv.translate(rivBoatX, 145);
+    ctxRiv.fillStyle = "#B45309"; ctxRiv.strokeStyle = "#451A03"; ctxRiv.lineWidth = 2.5;
+    ctxRiv.beginPath();
+    ctxRiv.moveTo(-42, -22); ctxRiv.lineTo(18, -22); ctxRiv.quadraticCurveTo(48, 0, 18, 22); ctxRiv.lineTo(-42, 22); ctxRiv.closePath();
+    ctxRiv.fill(); ctxRiv.stroke();
+    ctxRiv.restore();
+
+    // velocity vectors
+    if (vb > 0) {
+      drawArrow(ctxRiv, rivBoatX + 46, 130, rivBoatX + 46 + vb * 85, 130, "#1E293B", 3.5);
+      ctxRiv.fillStyle = "#1E293B"; ctxRiv.font = "700 13px 'Atkinson Hyperlegible', sans-serif"; ctxRiv.textAlign = "left";
+      ctxRiv.fillText(`Boat: ${vb.toFixed(1)} m/s →`, rivBoatX + 48, 118);
+    }
+    if (vr > 0) {
+      drawArrow(ctxRiv, w - 70, 92, w - 70 - vr * 85, 92, "#DC2626", 3.5);
+      ctxRiv.fillStyle = "#DC2626"; ctxRiv.textAlign = "right";
+      ctxRiv.fillText(`← River: ${vr.toFixed(1)} m/s`, w - 70, 80);
+    }
+    // resultant arrow
+    if (Math.abs(vres) >= 0.05) {
+      drawDoubleArrow(ctxRiv, rivBoatX, 200, rivBoatX + vres * 95, 200, "#7C3AED", 4);
+      ctxRiv.fillStyle = "#581C87"; ctxRiv.textAlign = "center";
+      ctxRiv.fillText(`Resultant = ${Math.abs(vres).toFixed(1)} m/s ${vres > 0 ? "(A → B)" : "(B → A)"}`, rivBoatX + vres * 45, 222);
+    }
+  }
+
+  // Mission B: Stuck Lorry & Two Jeeps
+  const cLor = document.getElementById("cLorry");
+  const ctxLor = cLor.getContext("2d");
+  let lorryDiag = 0, lorryDiagAnim = false, lorryX = 82, lorryPulling = false, lorryDone = false;
+
+  document.getElementById("btnLorryDiag").addEventListener("click", () => {
+    lorryDiag = 0; lorryDiagAnim = true; lorryDone = true;
+    document.getElementById("lStep1").classList.add("active");
+    document.getElementById("lStep2").classList.add("active");
+    document.getElementById("lStep3").classList.add("active");
+    document.getElementById("lorryLen").textContent = "11.3 cm";
+    document.getElementById("lorryRes").textContent = "≈ 5600 N →";
+    const el = document.getElementById("clueLorry"); el.textContent = "≈ 5600 N forward (exact 5638 N)"; el.classList.add("revealed");
+    markDone("s6");
+  });
+  document.getElementById("btnLorryPull").addEventListener("click", () => {
+    lorryPulling = true;
+    if (lorryDiag < 1) { lorryDiag = 1; document.getElementById("lorryLen").textContent = "11.3 cm"; document.getElementById("lorryRes").textContent = "≈ 5600 N →"; }
+    lorryDone = true;
+    const el = document.getElementById("clueLorry"); el.textContent = "≈ 5600 N forward (exact 5638 N)"; el.classList.add("revealed");
+    markDone("s6");
+  });
+  document.getElementById("btnLorryReset").addEventListener("click", () => {
+    lorryX = 82; lorryPulling = false; lorryDiag = 0; lorryDiagAnim = false;
+    document.getElementById("lorryLen").textContent = "—";
+    document.getElementById("lorryRes").textContent = "—";
+  });
+
+  function drawLorryScene() {
+    const w = cLor.width, h = cLor.height;
+    ctxLor.clearRect(0, 0, w, h);
+    if (lorryDiagAnim) { lorryDiag = Math.min(1, lorryDiag + 0.025); if (lorryDiag >= 1) lorryDiagAnim = false; }
+    if (lorryPulling) { lorryX += 1.9; if (lorryX > 250) { lorryX = 250; lorryPulling = false; } }
+
+    const cy = 165;
+    // mud patch
+    ctxLor.fillStyle = "rgba(120, 53, 15, 0.25)";
+    ctxLor.beginPath(); ctxLor.ellipse(125, cy, 85, 58, 0, 0, Math.PI * 2); ctxLor.fill();
+    ctxLor.fillStyle = "#78350F"; ctxLor.font = "700 12px 'Atkinson Hyperlegible', sans-serif"; ctxLor.textAlign = "center";
+    ctxLor.fillText("MUD", 125, cy + 48);
+
+    // lorry
+    const ox = lorryX + 94;
+    ctxLor.fillStyle = "#D6B59C"; ctxLor.strokeStyle = "#1E293B"; ctxLor.lineWidth = 2.5;
+    ctxLor.fillRect(lorryX, cy - 30, 74, 60); ctxLor.strokeRect(lorryX, cy - 30, 74, 60);
+    ctxLor.fillRect(lorryX + 74, cy - 22, 20, 44); ctxLor.strokeRect(lorryX + 74, cy - 22, 20, 44);
+    // wheels
+    ctxLor.fillStyle = "#0F172A";
+    ctxLor.fillRect(lorryX + 12, cy - 36, 18, 6); ctxLor.fillRect(lorryX + 48, cy - 36, 18, 6);
+    ctxLor.fillRect(lorryX + 12, cy + 30, 18, 6); ctxLor.fillRect(lorryX + 48, cy + 30, 18, 6);
+    ctxLor.fillStyle = "#1E293B"; ctxLor.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
+    ctxLor.fillText("LORRY", lorryX + 37, cy + 5);
+
+    // dashed horizontal
+    ctxLor.save();
+    ctxLor.strokeStyle = "#DB2777"; ctxLor.lineWidth = 2; ctxLor.setLineDash([7, 5]);
+    ctxLor.beginPath(); ctxLor.moveTo(ox, cy); ctxLor.lineTo(w - 30, cy); ctxLor.stroke();
+    ctxLor.restore();
+
+    // Two 3000 N jeep vectors (scale: 1 cm = 500 N -> 6 cm -> 180 px)
+    const L = 180, rad = 20 * Math.PI / 180;
+    const j1x = ox + L * Math.cos(rad), j1y = cy - L * Math.sin(rad);
+    const j2x = ox + L * Math.cos(rad), j2y = cy + L * Math.sin(rad);
+    drawArrow(ctxLor, ox, cy, j1x, j1y, "#2563EB", 3.5);
+    drawArrow(ctxLor, ox, cy, j2x, j2y, "#2563EB", 3.5);
+
+    // labels
+    ctxLor.fillStyle = "#2563EB"; ctxLor.font = "700 13px 'Atkinson Hyperlegible', sans-serif";
+    ctxLor.fillText("Jeep 1: 3000 N", j1x - 20, j1y - 14);
+    ctxLor.fillText("Jeep 2: 3000 N", j2x - 20, j2y + 22);
+    ctxLor.fillStyle = cssVar("--ink");
+    ctxLor.fillText("20°", ox + 52, cy - 8);
+    ctxLor.fillText("20°", ox + 52, cy + 18);
+
+    // Parallelogram construction overlay
+    if (lorryDiag > 0) {
+      const rx = ox + 2 * L * Math.cos(rad);
+      const p1 = Math.min(1, lorryDiag * 1.6);
+      ctxLor.save();
+      ctxLor.strokeStyle = "#059669"; ctxLor.lineWidth = 2.5; ctxLor.setLineDash([7, 5]);
+      ctxLor.beginPath(); ctxLor.moveTo(j1x, j1y); ctxLor.lineTo(j1x + (rx - j1x) * p1, j1y + (cy - j1y) * p1); ctxLor.stroke();
+      ctxLor.beginPath(); ctxLor.moveTo(j2x, j2y); ctxLor.lineTo(j2x + (rx - j2x) * p1, j2y + (cy - j2y) * p1); ctxLor.stroke();
+      ctxLor.restore();
+
+      if (lorryDiag > 0.5) {
+        const p2 = Math.min(1, (lorryDiag - 0.5) * 2);
+        drawDoubleArrow(ctxLor, ox, cy, ox + (rx - ox) * p2, cy, "#D97706", 4.5);
+        if (p2 > 0.85) {
+          ctxLor.fillStyle = "#D97706"; ctxLor.font = "700 15px 'Atkinson Hyperlegible', sans-serif";
+          ctxLor.fillText("Resultant ≈ 5600 N (11.3 cm)", (ox + rx) / 2, cy - 12);
+        }
+      }
+    }
+  }
+
+  /* =====================================================================
+     MAIN ANIMATION LOOP
+     ===================================================================== */
+  function tick(t) {
+    if (!panels[0].hidden) drawBoatScene(t);
+    if (!panels[1].hidden) { drawForceTypeScene(t); drawSpringScene(); }
+    if (!panels[3].hidden) drawParallelScene();
+    if (!panels[4].hidden) drawVectorScene();
+    if (!panels[5].hidden) {
+      if (!document.getElementById("missionRiver").hidden) drawRiverScene(t);
+      if (!document.getElementById("missionLorry").hidden) drawLorryScene();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
