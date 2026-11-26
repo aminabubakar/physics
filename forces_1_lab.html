@@ -211,6 +211,14 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
       </div>
     </div>
     <div class="top-actions">
+      <div class="progress-pill" title="Simulation playback speed" style="gap:6px;">
+        <span style="font-size:.82rem; color:var(--muted);">Speed:</span>
+        <div class="seg" id="speedSeg" style="margin:0; gap:4px;" role="radiogroup" aria-label="Simulation speed">
+          <button type="button" data-spd="0.35" aria-checked="false" style="padding:3px 8px; font-size:.8rem;">0.25×</button>
+          <button type="button" data-spd="0.65" aria-checked="true" style="padding:3px 8px; font-size:.8rem;">0.5×</button>
+          <button type="button" data-spd="1.15" aria-checked="false" style="padding:3px 8px; font-size:.8rem;">1×</button>
+        </div>
+      </div>
       <div class="progress-pill" title="Stations completed">
         <span id="progText">0 / 6 Stations</span>
         <div class="progress-bar-mini"><div id="progBar"></div></div>
@@ -289,6 +297,10 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
       <div class="force-list" id="forceButtons"></div>
       <div class="canvaswrap">
         <canvas id="cForceType" width="680" height="270"></canvas>
+      </div>
+      <div class="btns" style="margin-top:8px;">
+        <button class="btn primary sm" id="btnReplayForce" type="button">↻ Replay Animation</button>
+        <span id="ftAnimStatus" style="color:var(--muted); font-size:.88rem; align-self:center;">Playing once…</span>
       </div>
       <div class="clue" id="forceClueBox">
         <strong class="tag" id="ftTitle">Select a Force Above</strong>
@@ -567,13 +579,22 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
 
 <script>
 (() => {
-  /* ---------------- Theme & Navigation ---------------- */
+  /* ---------------- Theme, Speed & Navigation ---------------- */
   const root = document.documentElement;
   const themeBtn = document.getElementById("themeBtn");
   themeBtn.addEventListener("click", () => {
     const dark = root.getAttribute("data-theme") === "dark";
     root.setAttribute("data-theme", dark ? "light" : "dark");
     themeBtn.textContent = dark ? "Dark Mode" : "Light Mode";
+  });
+
+  let simSpeed = 0.65; // default calm classroom speed (0.5x label)
+  document.getElementById("speedSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("speedSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      simSpeed = Number(btn.dataset.spd);
+    });
   });
 
   const tabs = [...document.querySelectorAll(".tab")];
@@ -647,11 +668,11 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
   }
 
   /* =====================================================================
-     STATION 1: BEACH BOAT SIMULATION
+     STATION 1: BEACH BOAT SIMULATION (plays once & stops cleanly)
      ===================================================================== */
   const cBoat = document.getElementById("cBoat");
   const ctxBoat = cBoat.getContext("2d");
-  let boat = { x: 380, v: 0, f: 0, mode: "rest", timer: 0 };
+  let boat = { x: 380, v: 0, f: 0, mode: "rest", timer: 0, done: false };
   const s1Done = { push: false, pull: false, stop: false };
 
   function updateS1Clues() {
@@ -671,55 +692,54 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
   }
 
   document.getElementById("btnPushBoat").addEventListener("click", () => {
-    boat.f = -180; boat.mode = "push"; boat.timer = 75;
+    boat.f = -180; boat.mode = "push"; boat.timer = 140; boat.done = false;
     s1Done.push = true; updateS1Clues();
   });
   document.getElementById("btnPullBoat").addEventListener("click", () => {
-    boat.f = 180; boat.mode = "pull"; boat.timer = 75;
+    boat.f = 180; boat.mode = "pull"; boat.timer = 140; boat.done = false;
     s1Done.pull = true; updateS1Clues();
   });
   document.getElementById("btnStopBoat").addEventListener("click", () => {
-    if (Math.abs(boat.v) > 0.15) {
+    if (Math.abs(boat.v) > 0.08) {
       boat.f = boat.v > 0 ? -240 : 240;
-      boat.mode = "stop"; boat.timer = 45;
+      boat.mode = "stop"; boat.timer = 90; boat.done = false;
       s1Done.stop = true; updateS1Clues();
     } else {
-      // give gentle nudge then stop demo if stationary
-      boat.v = -2.2; boat.f = 240; boat.mode = "stop"; boat.timer = 45;
+      boat.x = 340; boat.v = -1.1; boat.f = 240; boat.mode = "stop"; boat.timer = 90; boat.done = false;
       s1Done.stop = true; updateS1Clues();
     }
   });
   document.getElementById("btnResetBoat").addEventListener("click", () => {
-    boat = { x: 380, v: 0, f: 0, mode: "rest", timer: 0 };
+    boat = { x: 380, v: 0, f: 0, mode: "rest", timer: 0, done: false };
   });
 
   function drawBoatScene(t) {
     const w = cBoat.width, h = cBoat.height;
-    // physics
+    // calm physics (scaled by simSpeed)
     if (boat.timer > 0) {
-      boat.timer--;
-      const a = boat.f * 0.00055;
+      boat.timer -= simSpeed;
+      const a = boat.f * 0.00014 * simSpeed;
       if (boat.mode === "stop") {
-        if (Math.sign(boat.v + a) !== Math.sign(boat.v) || Math.abs(boat.v) < 0.08) {
-          boat.v = 0; boat.f = 0; boat.timer = 0; boat.mode = "rest";
+        if (Math.sign(boat.v + a) !== Math.sign(boat.v) || Math.abs(boat.v) < 0.04) {
+          boat.v = 0; boat.f = 0; boat.timer = 0; boat.mode = "rest"; boat.done = true;
         } else boat.v += a;
       } else {
-        boat.v = Math.max(-3.6, Math.min(3.6, boat.v + a));
+        boat.v = Math.max(-1.45, Math.min(1.45, boat.v + a));
       }
-    } else {
+    } else if (Math.abs(boat.v) > 0) {
       boat.f = 0; boat.mode = "rest";
-      boat.v *= 0.985;
-      if (Math.abs(boat.v) < 0.03) boat.v = 0;
+      boat.v *= Math.pow(0.96, simSpeed);
+      if (Math.abs(boat.v) < 0.03) { boat.v = 0; boat.done = true; }
     }
-    boat.x += boat.v;
-    if (boat.x < 120) { boat.x = 120; boat.v = 0; }
-    if (boat.x > 495) { boat.x = 495; boat.v = 0; }
+    boat.x += boat.v * simSpeed;
+    if (boat.x < 135) { boat.x = 135; boat.v = 0; boat.f = 0; boat.timer = 0; boat.mode = "rest"; boat.done = true; }
+    if (boat.x > 485) { boat.x = 485; boat.v = 0; boat.f = 0; boat.timer = 0; boat.mode = "rest"; boat.done = true; }
 
     // update readouts
-    const actMap = { rest: "At Rest", push: "Pushing (←)", pull: "Pulling (→)", stop: "Stopping Force!" };
-    document.getElementById("boatAction").textContent = boat.v !== 0 && boat.mode === "rest" ? "Gliding" : actMap[boat.mode];
+    const actMap = { rest: boat.done ? "Stopped (Click Reset or another action)" : "At Rest", push: "Pushing (←)", pull: "Pulling (→)", stop: "Stopping Force!" };
+    document.getElementById("boatAction").textContent = boat.v !== 0 && boat.mode === "rest" ? "Gliding to Stop" : actMap[boat.mode];
     document.getElementById("boatForce").textContent = boat.f === 0 ? "0 N" : `${Math.abs(boat.f)} N ${boat.f < 0 ? "←" : "→"}`;
-    document.getElementById("boatVel").textContent = `${Math.abs(boat.v).toFixed(1)} m/s`;
+    document.getElementById("boatVel").textContent = `${(Math.abs(boat.v) * 1.6).toFixed(1)} m/s`;
 
     // sky
     const sky = ctxBoat.createLinearGradient(0, 0, 0, 210);
@@ -733,14 +753,14 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     // sea (left)
     ctxBoat.fillStyle = "#38BDF8";
     ctxBoat.fillRect(0, 200, 310, 130);
-    // animated waves
-    ctxBoat.strokeStyle = "rgba(255,255,255,0.65)";
-    ctxBoat.lineWidth = 2.5;
+    // subtle calm water lines (static / ultra gentle)
+    ctxBoat.strokeStyle = "rgba(255,255,255,0.55)";
+    ctxBoat.lineWidth = 2;
     for (let row = 0; row < 3; row++) {
       ctxBoat.beginPath();
-      const wy = 225 + row * 34;
-      for (let x = 0; x < 290; x += 8) {
-        const y = wy + Math.sin(x * 0.05 + t * 0.003 + row) * 4;
+      const wy = 228 + row * 34;
+      for (let x = 0; x < 285; x += 10) {
+        const y = wy + Math.sin(x * 0.045 + row * 1.4) * 2.5;
         x === 0 ? ctxBoat.moveTo(x, y) : ctxBoat.lineTo(x, y);
       }
       ctxBoat.stroke();
@@ -758,14 +778,12 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     ctxBoat.strokeStyle = "#FFFFFF";
     ctxBoat.lineWidth = 4;
     ctxBoat.beginPath();
-    ctxBoat.moveTo(264 + Math.sin(t * 0.003) * 4, 330);
-    ctxBoat.quadraticCurveTo(288 + Math.sin(t * 0.003) * 5, 225, 340, 202);
+    ctxBoat.moveTo(264, 330);
+    ctxBoat.quadraticCurveTo(288, 225, 340, 202);
     ctxBoat.stroke();
 
-    // boat position (bobs slightly in water)
-    const inWater = boat.x < 300;
-    const bob = inWater ? Math.sin(t * 0.005) * 4 : 0;
-    const bx = boat.x, by = 225 + bob;
+    // boat position (steady, no confusing bobbing)
+    const bx = boat.x, by = 225;
 
     // wooden boat
     ctxBoat.save();
@@ -832,6 +850,7 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
   ];
   const seenForces = new Set(["contact"]);
   let activeForce = "contact";
+  let ftProg = 0; // 0..1 play-once progress
   let springExplored = false;
 
   const fbWrap = document.getElementById("forceButtons");
@@ -851,6 +870,7 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     b.dataset.fid = ft.id;
     b.addEventListener("click", () => {
       activeForce = ft.id;
+      ftProg = 0;
       seenForces.add(ft.id);
       fbWrap.querySelectorAll(".force-pill").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.fid === activeForce);
@@ -858,10 +878,15 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
       });
       document.getElementById("ftTitle").textContent = `Worksheet Table — ${ft.name}`;
       document.getElementById("ftDesc").textContent = ft.nature;
+      document.getElementById("ftAnimStatus").textContent = "Playing once…";
       renderForceTable();
       checkS2Done();
     });
     fbWrap.appendChild(b);
+  });
+  document.getElementById("btnReplayForce").addEventListener("click", () => {
+    ftProg = 0;
+    document.getElementById("ftAnimStatus").textContent = "Playing once…";
   });
   document.getElementById("ftTitle").textContent = `Worksheet Table — ${forceTypes[0].name}`;
   document.getElementById("ftDesc").textContent = forceTypes[0].nature;
@@ -874,7 +899,13 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
   const cFT = document.getElementById("cForceType");
   const ctxFT = cFT.getContext("2d");
 
-  function drawForceTypeScene(t) {
+  function drawForceTypeScene() {
+    if (ftProg < 1) {
+      ftProg = Math.min(1, ftProg + 0.008 * simSpeed);
+      if (ftProg >= 1) document.getElementById("ftAnimStatus").textContent = "Animation complete — click Replay to watch again.";
+    }
+    const p = ftProg;
+    const ease = 1 - Math.pow(1 - p, 3);
     const w = cFT.width, h = cFT.height;
     ctxFT.clearRect(0, 0, w, h);
     const ink = cssVar("--ink");
@@ -883,53 +914,50 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     ctxFT.textAlign = "center";
 
     if (activeForce === "contact") {
-      const press = Math.sin(t * 0.004) * 6;
-      // table
+      // book lowers gently onto table once and stays resting with contact arrows
+      const dropY = 85 + ease * 45;
       ctxFT.fillStyle = "#CBD5E1"; ctxFT.fillRect(90, 185, 500, 18);
-      // book pressing down
-      ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(265, 130 + press * 0.4, 150, 55 - press * 0.4);
-      ctxFT.fillStyle = "#fff"; ctxFT.fillText("BOOK ON TABLE", 340, 163);
-      drawArrow(ctxFT, 310, 185, 310, 238, "#DC2626", 4);
-      drawArrow(ctxFT, 370, 185, 370, 100, "#059669", 4);
-      ctxFT.fillStyle = "#059669"; ctxFT.fillText("Normal Contact Push (↑)", 475, 118);
-      ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("Downward Push on Table (↓)", 200, 238);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(265, dropY, 150, 55);
+      ctxFT.fillStyle = "#fff"; ctxFT.fillText("BOOK ON TABLE", 340, dropY + 33);
+      if (p > 0.45) {
+        drawArrow(ctxFT, 310, 185, 310, 238, "#DC2626", 4);
+        drawArrow(ctxFT, 370, 185, 370, 100, "#059669", 4);
+        ctxFT.fillStyle = "#059669"; ctxFT.fillText("Normal Contact Push (↑)", 475, 118);
+        ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("Downward Push on Table (↓)", 200, 238);
+      }
     } else if (activeForce === "weight") {
-      // Earth arc
+      // apple falls smoothly once and lands on Earth
       ctxFT.fillStyle = "#16A34A";
       ctxFT.beginPath(); ctxFT.arc(340, 490, 280, Math.PI, 0); ctxFT.fill();
       ctxFT.fillStyle = "#fff"; ctxFT.fillText("EARTH", 340, 248);
-      // falling apple loop
-      const p = ((t * 0.0007) % 1);
-      const ay = 48 + p * p * 125;
+      const ay = 48 + p * p * 144;
       ctxFT.fillStyle = "#DC2626";
       ctxFT.beginPath(); ctxFT.arc(340, ay, 18, 0, Math.PI * 2); ctxFT.fill();
-      drawArrow(ctxFT, 340, ay + 20, 340, ay + 68, "#7A1624", 4);
-      ctxFT.fillStyle = ink; ctxFT.fillText("Weight (Gravitational Pull)", 475, ay + 48);
+      drawArrow(ctxFT, 340, ay + 20, 340, Math.min(230, ay + 68), "#7A1624", 4);
+      ctxFT.fillStyle = ink; ctxFT.fillText("Weight (Gravitational Pull ↓)", 485, ay + 36);
     } else if (activeForce === "friction") {
-      // rough floor
+      // crate slides right and decelerates smoothly to a stop due to friction
       ctxFT.fillStyle = "#94A3B8"; ctxFT.fillRect(60, 190, 560, 16);
       ctxFT.strokeStyle = "#475569"; ctxFT.lineWidth = 2;
       for (let x = 70; x < 610; x += 14) {
         ctxFT.beginPath(); ctxFT.moveTo(x, 190); ctxFT.lineTo(x + 7, 184); ctxFT.lineTo(x + 14, 190); ctxFT.stroke();
       }
-      const bx = 140 + ((t * 0.07) % 320);
+      const bx = 130 + ease * 270;
       ctxFT.fillStyle = "#D97706"; ctxFT.fillRect(bx, 126, 100, 62);
       ctxFT.fillStyle = "#fff"; ctxFT.fillText("CRATE", bx + 50, 162);
-      drawArrow(ctxFT, bx + 100, 157, bx + 175, 157, "#2563EB", 4);
+      drawArrow(ctxFT, bx + 100, 157, bx + 170, 157, "#2563EB", 4);
       drawArrow(ctxFT, bx, 184, bx - 78, 184, "#DC2626", 4);
-      ctxFT.fillStyle = "#2563EB"; ctxFT.fillText("Motion →", bx + 140, 144);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillText("Motion →", bx + 138, 144);
       ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("← Friction", bx - 42, 170);
     } else if (activeForce === "tension") {
-      const stretch = 14 + Math.sin(t * 0.004) * 10;
-      const lx = 190 - stretch, rx = 490 + stretch;
-      // hands/anchors
+      // rope stretches smoothly once from slack to taut
+      const stretch = ease * 36;
+      const lx = 215 - stretch, rx = 465 + stretch;
       ctxFT.fillStyle = "#475569";
       ctxFT.fillRect(lx - 24, 110, 24, 56);
       ctxFT.fillRect(rx, 110, 24, 56);
-      // stretched rope/spring
       ctxFT.strokeStyle = "#D97706"; ctxFT.lineWidth = 5;
       ctxFT.beginPath(); ctxFT.moveTo(lx, 138); ctxFT.lineTo(rx, 138); ctxFT.stroke();
-      // tension arrows at both ends
       drawArrow(ctxFT, lx + 12, 110, lx + 82, 110, "#7C3AED", 4);
       drawArrow(ctxFT, rx - 12, 110, rx - 82, 110, "#7C3AED", 4);
       ctxFT.fillStyle = "#7C3AED";
@@ -937,42 +965,46 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
       ctxFT.fillText("← Tension", rx - 50, 96);
       ctxFT.fillStyle = muted; ctxFT.fillText("Stretched rope pulls inward at BOTH ends", 340, 200);
     } else if (activeForce === "resistance") {
-      // fluid cylinder (oil)
+      // sphere sinks slowly once through thick oil and stops at bottom
       ctxFT.fillStyle = "rgba(245, 158, 11, 0.24)";
       ctxFT.strokeStyle = "#D97706"; ctxFT.lineWidth = 2.5;
       ctxFT.fillRect(240, 40, 200, 205); ctxFT.strokeRect(240, 40, 200, 205);
-      const sy = 70 + ((t * 0.045) % 135);
+      const sy = 68 + p * 140;
       ctxFT.fillStyle = "#1E293B";
       ctxFT.beginPath(); ctxFT.arc(340, sy, 16, 0, Math.PI * 2); ctxFT.fill();
-      drawArrow(ctxFT, 340, sy + 18, 340, sy + 56, "#DC2626", 3.5);
-      drawArrow(ctxFT, 340, sy - 18, 340, sy - 56, "#2563EB", 3.5);
-      ctxFT.fillStyle = "#2563EB"; ctxFT.fillText("Fluid Resistance / Drag (↑)", 540, sy - 30);
-      ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("Weight (↓)", 540, sy + 40);
+      drawArrow(ctxFT, 340, sy + 18, 340, Math.min(242, sy + 52), "#DC2626", 3.5);
+      drawArrow(ctxFT, 340, sy - 18, 340, Math.max(44, sy - 52), "#2563EB", 3.5);
+      ctxFT.fillStyle = "#2563EB"; ctxFT.fillText("Fluid Resistance / Drag (↑)", 545, sy - 24);
+      ctxFT.fillStyle = "#DC2626"; ctxFT.fillText("Weight (↓)", 545, sy + 32);
       ctxFT.fillStyle = "#B45309"; ctxFT.fillText("FLUID (OIL / AIR)", 340, 232);
     } else if (activeForce === "electric") {
-      const gap = 85 + Math.sin(t * 0.004) * 32;
+      // opposite charges pull together smoothly once and meet
+      const gap = 135 - ease * 88;
       const x1 = 340 - gap, x2 = 340 + gap;
       ctxFT.fillStyle = "#DC2626"; ctxFT.beginPath(); ctxFT.arc(x1, 135, 28, 0, Math.PI * 2); ctxFT.fill();
       ctxFT.fillStyle = "#2563EB"; ctxFT.beginPath(); ctxFT.arc(x2, 135, 28, 0, Math.PI * 2); ctxFT.fill();
       ctxFT.fillStyle = "#fff"; ctxFT.font = "700 24px sans-serif";
       ctxFT.fillText("+", x1, 143); ctxFT.fillText("−", x2, 143);
-      drawArrow(ctxFT, x1 + 32, 135, x1 + 78, 135, "#059669", 4);
-      drawArrow(ctxFT, x2 - 32, 135, x2 - 78, 135, "#059669", 4);
+      if (gap > 56) {
+        drawArrow(ctxFT, x1 + 32, 135, x1 + 72, 135, "#059669", 4);
+        drawArrow(ctxFT, x2 - 32, 135, x2 - 72, 135, "#059669", 4);
+      }
       ctxFT.fillStyle = ink; ctxFT.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
       ctxFT.fillText("Opposite charges attract (like charges repel)", 340, 215);
     } else if (activeForce === "magnetic") {
-      const gap = 65 + Math.sin(t * 0.004) * 28;
-      // Magnet 1 (N-S)
+      // two magnets pull together smoothly once and snap together
+      const gap = 95 - ease * 85;
       ctxFT.fillStyle = "#DC2626"; ctxFT.fillRect(210 - gap, 110, 60, 44);
       ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(270 - gap, 110, 60, 44);
-      // Magnet 2 (N-S)
       ctxFT.fillStyle = "#DC2626"; ctxFT.fillRect(350 + gap, 110, 60, 44);
       ctxFT.fillStyle = "#2563EB"; ctxFT.fillRect(410 + gap, 110, 60, 44);
       ctxFT.fillStyle = "#fff"; ctxFT.font = "700 18px sans-serif";
       ctxFT.fillText("N", 240 - gap, 138); ctxFT.fillText("S", 300 - gap, 138);
       ctxFT.fillText("N", 380 + gap, 138); ctxFT.fillText("S", 440 + gap, 138);
-      drawArrow(ctxFT, 330 - gap + 6, 132, 330 - gap + 48, 132, "#059669", 3.5);
-      drawArrow(ctxFT, 350 + gap - 6, 132, 350 + gap - 48, 132, "#059669", 3.5);
+      if (gap > 25) {
+        drawArrow(ctxFT, 330 - gap + 6, 132, 330 - gap + 42, 132, "#059669", 3.5);
+        drawArrow(ctxFT, 350 + gap - 6, 132, 350 + gap - 42, 132, "#059669", 3.5);
+      }
       ctxFT.fillStyle = ink; ctxFT.font = "700 14px 'Atkinson Hyperlegible', sans-serif";
       ctxFT.fillText("Unlike poles (S & N) pull together", 340, 212);
     }
@@ -1200,8 +1232,8 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     ctxPar.clearRect(0, 0, w, h);
     const f1 = Number(slF1.value), f2 = Number(slF2.value), res = f1 + f2;
     if (par.running) {
-      par.v += res * 0.015;
-      par.x += par.v;
+      par.v += res * 0.005 * simSpeed;
+      par.x += par.v * simSpeed;
       if (par.x < 75) { par.x = 75; par.v = 0; par.running = false; }
       if (par.x > w - 75) { par.x = w - 75; par.v = 0; par.running = false; }
     }
@@ -1314,7 +1346,7 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     const w = cVec.width, h = cVec.height;
     ctxVec.clearRect(0, 0, w, h);
     if (vecAnimating) {
-      vecAnim += 0.022;
+      vecAnim += 0.01 * simSpeed;
       vecStep = Math.min(3, Math.floor(vecAnim) + 1);
       renderVecSteps();
       if (vecAnim >= 3) { vecAnim = 3; vecStep = 3; vecAnimating = false; }
@@ -1508,7 +1540,7 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
     const w = cRiv.width, h = cRiv.height;
     const vb = Number(slBoatSpd.value), vr = Number(slRivSpd.value), vres = vb - vr;
     if (rivRunning) {
-      rivBoatX += vres * 1.5;
+      rivBoatX += vres * 0.65 * simSpeed;
       if (rivBoatX > w - 105) { rivBoatX = w - 105; rivRunning = false; }
       if (rivBoatX < 85) { rivBoatX = 85; rivRunning = false; }
     }
@@ -1588,8 +1620,8 @@ button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outlin
   function drawLorryScene() {
     const w = cLor.width, h = cLor.height;
     ctxLor.clearRect(0, 0, w, h);
-    if (lorryDiagAnim) { lorryDiag = Math.min(1, lorryDiag + 0.025); if (lorryDiag >= 1) lorryDiagAnim = false; }
-    if (lorryPulling) { lorryX += 1.9; if (lorryX > 250) { lorryX = 250; lorryPulling = false; } }
+    if (lorryDiagAnim) { lorryDiag = Math.min(1, lorryDiag + 0.012 * simSpeed); if (lorryDiag >= 1) lorryDiagAnim = false; }
+    if (lorryPulling) { lorryX += 0.75 * simSpeed; if (lorryX > 250) { lorryX = 250; lorryPulling = false; } }
 
     const cy = 165;
     // mud patch
