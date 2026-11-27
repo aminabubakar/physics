@@ -1,0 +1,1888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vector Addition &amp; Cosine Rule — Interactive Physics Lab | Grade 9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EDF2F6; --panel:#FFFFFF; --ink:#12263A; --muted:#4F677D; --line:#D3DEE7; --soft:#F4F8FB;
+  --brand:#C83219; --brand-soft:#FDF3F1; --blue:#2563EB; --amber:#D97706; --green:#059669; --red:#DC2626; --purple:#7C3AED;
+  --btn:#12263A; --btntext:#FFFFFF; --focus:#2563EB;
+  --shadow:0 2px 10px rgba(18,38,58,.06);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1A26; --panel:#15273A; --ink:#E8F0F7; --muted:#9DB2C5; --line:#2A4058; --soft:#1B3147;
+  --brand:#F06A52; --brand-soft:#2B1918; --blue:#60A5FA; --amber:#FBBF24; --green:#34D399; --red:#F87171; --purple:#A78BFA;
+  --btn:#E8F0F7; --btntext:#0E1A26; --focus:#60A5FA;
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.app{max-width:1180px; margin:0 auto; padding:16px 16px 48px;}
+
+.topbar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px;
+  box-shadow:var(--shadow); margin-bottom:14px;
+}
+.brand-wrap{display:flex; align-items:center; gap:12px;}
+.crest{
+  width:42px; height:42px; border-radius:10px; background:var(--brand); color:#fff;
+  display:grid; place-items:center; font-weight:700; font-size:1.15rem; flex-shrink:0;
+}
+.title-block h1{font-size:1.42rem; margin:0; line-height:1.2;}
+.title-block p{margin:2px 0 0; color:var(--muted); font-size:.92rem;}
+.top-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.progress-pill{
+  display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+  background:var(--soft); border:1px solid var(--line); font-size:.9rem; font-weight:700;
+}
+.progress-bar-mini{width:76px; height:8px; background:var(--line); border-radius:999px; overflow:hidden;}
+.progress-bar-mini > div{height:100%; background:var(--green); width:0%; transition:width .35s ease;}
+
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+.tab{
+  font:inherit; font-size:.93rem; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:999px; padding:8px 14px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  transition:all .15s ease;
+}
+.tab:hover{border-color:var(--blue);}
+.tab[aria-selected="true"]{background:var(--btn); color:var(--btntext); border-color:var(--btn); font-weight:700;}
+.tab .dot{
+  width:19px; height:19px; border-radius:50%; background:var(--soft); color:var(--muted);
+  font-size:.78rem; display:grid; place-items:center; font-weight:700;
+}
+.tab[aria-selected="true"] .dot{background:rgba(255,255,255,.22); color:inherit;}
+.tab.done .dot{background:var(--green); color:#fff;}
+
+.panel{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr); gap:14px; align-items:start;}
+.panel[hidden]{display:none;}
+@media (max-width:880px){.panel{grid-template-columns:1fr;}}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
+  box-shadow:var(--shadow);
+}
+.side{display:grid; gap:14px;}
+h2{font-size:1.15rem; margin:0 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+h3{font-size:1rem; margin:0 0 8px;}
+.subtitle{color:var(--muted); font-size:.93rem; margin:0 0 12px;}
+
+.canvaswrap{
+  width:100%; border-radius:10px; overflow:hidden; border:1.5px solid var(--line);
+  background:var(--soft); position:relative; touch-action:none; user-select:none;
+}
+canvas{display:block; width:100%; height:auto;}
+
+.btn{
+  font:inherit; font-weight:700; font-size:.9rem; border-radius:9px; padding:8px 13px;
+  border:1.5px solid var(--btn); background:var(--btn); color:var(--btntext); cursor:pointer;
+  transition:transform .08s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+.btn.brand{background:var(--brand); border-color:var(--brand); color:#fff;}
+.btn.green{background:var(--green); border-color:var(--green); color:#fff;}
+.btn.amber{background:var(--amber); border-color:var(--amber); color:#fff;}
+.btn.purple{background:var(--purple); border-color:var(--purple); color:#fff;}
+.btn.ghost{background:transparent; color:var(--ink); border-color:var(--line);}
+.btn.ghost:hover{border-color:var(--ink);}
+.btn.sm{padding:6px 10px; font-size:.83rem;}
+.btn[disabled]{opacity:.45; cursor:not-allowed;}
+.btns{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px;}
+
+.seg{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px;}
+.seg button{
+  font:inherit; font-size:.84rem; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:8px; padding:5px 10px; cursor:pointer;
+}
+.seg button[aria-checked="true"]{border-color:var(--blue); background:rgba(37,99,235,.12); color:var(--blue); font-weight:700;}
+.seg button.q-done{border-color:var(--green);}
+.seg button.q-done::after{content:" ✓"; color:var(--green); font-weight:700;}
+
+.row{display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 10px; margin-bottom:10px;}
+.row label{color:var(--muted); font-size:.9rem; font-weight:700;}
+.row .num-wrap{display:flex; align-items:center; gap:5px;}
+.row input[type="number"]{
+  width:68px; padding:3px 6px; border-radius:7px; border:1.5px solid var(--line);
+  background:var(--soft); color:var(--ink); font:inherit; font-weight:700; font-size:.9rem; text-align:right;
+}
+.row input[type="range"]{grid-column:1 / -1; width:100%; accent-color:var(--blue); margin:2px 0 0;}
+.row.amber input[type="range"]{accent-color:var(--amber);}
+.row.purple input[type="range"]{accent-color:var(--purple);}
+
+.readouts{display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:9px; margin-top:12px;}
+.ro{border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--soft);}
+.ro .lbl{display:block; color:var(--muted); font-size:.8rem;}
+.ro .val{font-size:1.18rem; font-weight:700; line-height:1.25;}
+
+.status-bar{
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  padding:9px 12px; border-radius:10px; background:var(--soft); border:1.5px solid var(--line);
+  margin-bottom:10px; font-size:.92rem;
+}
+.status-bar.step-ok{border-color:var(--green); background:rgba(5,150,105,.1);}
+.status-bar.step-warn{border-color:var(--red); background:rgba(220,38,38,.09);}
+.status-bar.step-active{border-color:var(--blue); background:rgba(37,99,235,.09);}
+
+.badge{
+  display:inline-block; padding:2px 9px; border-radius:999px; font-size:.78rem; font-weight:700;
+  background:var(--soft); border:1px solid var(--line); color:var(--ink);
+}
+.badge.blue{background:rgba(37,99,235,.12); border-color:var(--blue); color:var(--blue);}
+.badge.amber{background:rgba(217,119,6,.14); border-color:var(--amber); color:var(--amber);}
+.badge.green{background:rgba(5,150,105,.14); border-color:var(--green); color:var(--green);}
+.badge.purple{background:rgba(124,58,237,.14); border-color:var(--purple); color:var(--purple);}
+
+.clue{
+  border-left:4px solid var(--brand); background:var(--brand-soft); border-radius:0 10px 10px 0;
+  padding:11px 13px; margin-top:12px; font-size:.93rem;
+}
+.clue strong.tag{color:var(--brand); display:block; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px;}
+.blank{
+  display:inline-block; padding:1px 8px; border-radius:6px; font-weight:700;
+  background:var(--panel); border:1.5px dashed var(--brand); color:var(--brand);
+}
+.blank.revealed{border-style:solid; background:rgba(5,150,105,.12); border-color:var(--green); color:var(--green);}
+
+.step-list{display:grid; gap:7px; margin:8px 0;}
+.step-item{
+  border:1.5px solid var(--line); border-radius:10px; padding:9px 11px; background:var(--soft);
+  font-size:.9rem; transition:all .2s ease; cursor:pointer;
+}
+.step-item.active{border-color:var(--blue); background:rgba(37,99,235,.09);}
+.step-item.done{border-color:var(--green);}
+.step-item strong{color:var(--blue);}
+.step-item.done strong{color:var(--green);}
+
+.scaffold-box{
+  border:1.5px solid var(--line); border-radius:12px; padding:13px; background:var(--soft); margin-top:10px;
+}
+.calc-row{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; font-size:.94rem;
+}
+.calc-input{
+  width:92px; padding:5px 8px; border-radius:8px; border:1.5px solid var(--line);
+  background:var(--panel); color:var(--ink); font:inherit; font-weight:700; text-align:center;
+}
+.calc-input.ok{border-color:var(--green); background:rgba(5,150,105,.12); color:var(--green);}
+.calc-input.bad{border-color:var(--red); background:rgba(220,38,38,.08);}
+.feedback{min-height:1.4em; font-weight:700; margin-top:8px; font-size:.93rem;}
+.feedback.ok{color:var(--green);}
+.feedback.bad{color:var(--red);}
+
+.formula-banner{
+  text-align:center; padding:12px; border-radius:10px; margin:10px 0;
+  background:linear-gradient(135deg, rgba(200,50,25,.08), rgba(37,99,235,.08));
+  border:1.5px solid var(--brand); font-size:1.22rem; font-weight:700; letter-spacing:.01em;
+}
+.choice-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+@media (max-width:520px){.choice-grid{grid-template-columns:1fr;}}
+.choice-btn{
+  font:inherit; font-size:.92rem; padding:9px 11px; border-radius:9px; text-align:left;
+  border:1.5px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer;
+}
+.choice-btn:hover{border-color:var(--blue);}
+.choice-btn.ok{border-color:var(--green); background:rgba(5,150,105,.14); color:var(--green); font-weight:700;}
+.choice-btn.bad{border-color:var(--red); background:rgba(220,38,38,.1); color:var(--red);}
+
+.footer-nav{
+  display:flex; justify-content:space-between; align-items:center; margin-top:18px;
+  padding-top:14px; border-top:1px solid var(--line);
+}
+button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="crest" aria-hidden="true">R⃗</div>
+      <div class="title-block">
+        <h1>Grade 9 Physics — Vector Addition &amp; Cosine Rule Lab</h1>
+        <p>International School of Nanshan Shenzhen &bull; Move &amp; build vectors, add head-to-tail, measure with a protractor &amp; master the Cosine Rule</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="progress-pill" title="Stations completed">
+        <span id="progText">0 / 5 Stations</span>
+        <div class="progress-bar-mini"><div id="progBar"></div></div>
+      </div>
+      <button class="btn ghost sm" id="themeBtn" type="button" aria-label="Toggle dark mode">Dark Mode</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs" role="tablist" aria-label="Lab Stations">
+    <button class="tab" role="tab" aria-selected="true" data-tab="s1"><span class="dot">1</span> Build Vectors &amp; Protractor</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s2"><span class="dot">2</span> Head-to-Tail &amp; Resultant</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s3"><span class="dot">3</span> Derive the Cosine Rule</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s4"><span class="dot">4</span> Guided → Solo Practice (10)</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s5"><span class="dot">5</span> Drawing vs. Cosine Rule</button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 1: BUILD & MOVE TWO VECTORS FREELY + INTERACTIVE PROTRACTOR -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s1" role="tabpanel">
+    <div class="card">
+      <h2>Station 1: Build, Move &amp; Measure Two Vectors</h2>
+      <p class="subtitle"><strong>Drag the shaft or tail</strong> of either vector to move it anywhere on the grid (without changing its length or angle!). <strong>Drag the arrowhead ring</strong> to resize or rotate it. Turn on the <strong>Protractor</strong> to measure angles.</p>
+      <div class="canvaswrap">
+        <canvas id="c1" width="700" height="440"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn purple sm" id="s1ToggleProt" type="button">Show Protractor</button>
+        <button class="btn ghost sm" id="s1SnapProtA" type="button" disabled>Protractor → Tail of A</button>
+        <button class="btn ghost sm" id="s1SnapProtB" type="button" disabled>Protractor → Tail of B</button>
+        <button class="btn ghost sm" id="s1AlignProtA" type="button" disabled>Align 0° along A</button>
+        <button class="btn ghost sm" id="s1ResetProt" type="button" disabled>Reset Protractor 0°</button>
+        <button class="btn ghost sm" id="s1SnapTails" type="button">Snap Tails Together</button>
+        <button class="btn ghost sm" id="s1SpreadVecs" type="button">Separate Vectors</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl" style="color:var(--blue);">Vector A (Blue)</span><span class="val" id="s1OutA">6.0 N @ 20°</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--amber);">Vector B (Amber)</span><span class="val" id="s1OutB">4.0 N @ 80°</span></div>
+        <div class="ro"><span class="lbl">Angle Between Directions (φ)</span><span class="val" id="s1OutPhi">60.0°</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--purple);">Protractor Baseline</span><span class="val" id="s1OutProtRot">Off</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Vector A &amp; B Controls (Any Length)</h3>
+        <div class="row">
+          <label for="s1LenA" style="color:var(--blue);">Length of Vector A (N)</label>
+          <div class="num-wrap"><input type="number" id="s1NumLenA" min="1" max="12" step="0.5" value="6"> <span>N</span></div>
+          <input type="range" id="s1LenA" min="1" max="12" step="0.5" value="6">
+        </div>
+        <div class="row">
+          <label for="s1AngA" style="color:var(--blue);">Angle of Vector A (°)</label>
+          <div class="num-wrap"><input type="number" id="s1NumAngA" min="0" max="360" step="1" value="20"> <span>°</span></div>
+          <input type="range" id="s1AngA" min="0" max="360" step="1" value="20">
+        </div>
+        <hr style="border:none; border-top:1px solid var(--line); margin:10px 0;">
+        <div class="row amber">
+          <label for="s1LenB" style="color:var(--amber);">Length of Vector B (N)</label>
+          <div class="num-wrap"><input type="number" id="s1NumLenB" min="1" max="12" step="0.5" value="4"> <span>N</span></div>
+          <input type="range" id="s1LenB" min="1" max="12" step="0.5" value="4">
+        </div>
+        <div class="row amber">
+          <label for="s1AngB" style="color:var(--amber);">Angle of Vector B (°)</label>
+          <div class="num-wrap"><input type="number" id="s1NumAngB" min="0" max="360" step="1" value="80"> <span>°</span></div>
+          <input type="range" id="s1AngB" min="0" max="360" step="1" value="80">
+        </div>
+        <div class="row purple" id="s1ProtRotRow" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--line);">
+          <label for="s1ProtRot" style="color:var(--purple);">Rotate Protractor Baseline</label>
+          <div class="num-wrap"><output id="s1ProtRotLbl">0°</output></div>
+          <input type="range" id="s1ProtRot" min="-180" max="180" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Worksheet Section 1 Presets</h3>
+        <p class="subtitle" style="margin-bottom:8px;">Try moving a vector on the grid, then load a preset and measure with the Protractor to unlock Station 1.</p>
+        <div class="btns" style="margin-top:4px;">
+          <button class="btn ghost sm" id="s1Preset1" type="button">Preset 1 (6 N @ 0°, 4 N @ 60°)</button>
+          <button class="btn ghost sm" id="s1Preset2" type="button">Preset 2 (8 N @ 15°, 5 N @ 135°)</button>
+          <button class="btn ghost sm" id="s1Preset3" type="button">Preset 3 (7 N @ 0°, 5 N @ 45°)</button>
+          <button class="btn ghost sm" id="s1Preset4" type="button">Preset 4 (5 N @ 30°, 6 N @ 120°)</button>
+        </div>
+        <div class="clue">
+          <strong class="tag">Worksheet 01 Clue</strong>
+          Sliding a vector across the grid without rotating or resizing it keeps it the <strong>same vector</strong>.<br>
+          Arrowhead = <span class="blank" id="clueS1Dir">_________</span> &nbsp;|&nbsp; Length = <span class="blank" id="clueS1Mag">_________</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 2: HEAD-TO-TAIL CONSTRUCTION & DRAW THE RESULTANT -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s2" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 2: Head-to-Tail Vector Addition Workbench</h2>
+      <div class="status-bar step-active" id="s2Status">
+        <span id="s2StatusMsg"><strong>Step 1 of 3:</strong> Grab Vector <strong>B</strong> (amber) and drag its <strong>tail</strong> onto the <strong>head (tip) of Vector A</strong>.</span>
+        <span class="badge blue" id="s2StepBadge">Step 1: Place Head-to-Tail</span>
+      </div>
+      <div class="canvaswrap">
+        <canvas id="c2" width="700" height="450"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn amber sm" id="s2SnapBtn" type="button">Auto-Snap Head-to-Tail</button>
+        <button class="btn green sm" id="s2DrawModeBtn" type="button" disabled>Draw Resultant R (Tail A → Head B)</button>
+        <button class="btn purple sm" id="s2ProtBtn" type="button">Show Protractor</button>
+        <button class="btn ghost sm" id="s2SnapProtJoint" type="button" disabled>Protractor → Joint</button>
+        <button class="btn ghost sm" id="s2SnapProtTail" type="button" disabled>Protractor → Tail of A</button>
+        <button class="btn ghost sm" id="s2SwapOrder" type="button" disabled>Compare B + A</button>
+        <button class="btn ghost sm" id="s2Reset" type="button">Reset Construction</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl">Vector A</span><span class="val" id="s2OutA" style="color:var(--blue);">6.0 N @ 0°</span></div>
+        <div class="ro"><span class="lbl">Vector B</span><span class="val" id="s2OutB" style="color:var(--amber);">4.0 N @ 60°</span></div>
+        <div class="ro"><span class="lbl">Interior Angle θ</span><span class="val" id="s2OutTheta">—</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--green);">Resultant R</span><span class="val" id="s2OutR" style="color:var(--green);">Draw R first</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Choose a Worksheet Challenge or Custom Vectors</h3>
+        <div class="seg" id="s2PresetSeg" role="radiogroup" aria-label="Vector Addition Presets">
+          <button type="button" data-p="c1" aria-checked="true">Challenge 1 (6 N, 4 N, 60°)</button>
+          <button type="button" data-p="c2" aria-checked="false">Challenge 2 (5 N, 5 N, 90°)</button>
+          <button type="button" data-p="c3" aria-checked="false">Challenge 3 (8 N, 5 N, 120°)</button>
+        </div>
+        <div class="row">
+          <label for="s2LenA" style="color:var(--blue);">Vector A Length (N)</label>
+          <div class="num-wrap"><input type="number" id="s2NumLenA" min="1" max="10" step="0.5" value="6"><span>N</span></div>
+          <input type="range" id="s2LenA" min="1" max="10" step="0.5" value="6">
+        </div>
+        <div class="row">
+          <label for="s2AngA" style="color:var(--blue);">Vector A Angle (°)</label>
+          <div class="num-wrap"><input type="number" id="s2NumAngA" min="0" max="360" step="5" value="0"><span>°</span></div>
+          <input type="range" id="s2AngA" min="0" max="360" step="5" value="0">
+        </div>
+        <div class="row amber">
+          <label for="s2LenB" style="color:var(--amber);">Vector B Length (N)</label>
+          <div class="num-wrap"><input type="number" id="s2NumLenB" min="1" max="10" step="0.5" value="4"><span>N</span></div>
+          <input type="range" id="s2LenB" min="1" max="10" step="0.5" value="4">
+        </div>
+        <div class="row amber">
+          <label for="s2AngB" style="color:var(--amber);">Vector B Angle (°)</label>
+          <div class="num-wrap"><input type="number" id="s2NumAngB" min="0" max="360" step="5" value="60"><span>°</span></div>
+          <input type="range" id="s2AngB" min="0" max="360" step="5" value="60">
+        </div>
+        <div class="row purple" id="s2ProtRotRow" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid var(--line);">
+          <label for="s2ProtRot" style="color:var(--purple);">Rotate Protractor</label>
+          <div class="num-wrap"><output id="s2ProtRotLbl">0°</output></div>
+          <input type="range" id="s2ProtRot" min="-180" max="180" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Head-to-Tail Rules Checklist</h3>
+        <div class="step-list">
+          <div class="step-item active" id="s2Rule1"><strong>1. Place Head-to-Tail:</strong> Slide Vector B (without rotating or resizing it!) so its <strong>tail</strong> touches the <strong>head</strong> of Vector A.</div>
+          <div class="step-item" id="s2Rule2"><strong>2. Draw the Resultant R:</strong> Draw an arrow starting at the <strong>tail of A</strong> and ending at the <strong>head of B</strong>.</div>
+          <div class="step-item" id="s2Rule3"><strong>3. Measure with Protractor:</strong> Notice that the triangle's interior angle is <strong>θ = 180° − φ</strong>!</div>
+        </div>
+        <div class="clue">
+          <strong class="tag">Worksheet 02 Clue</strong>
+          Place the <span class="blank" id="clueS2a">____</span> of the second vector at the <span class="blank" id="clueS2b">____</span> of the first vector. Draw the resultant from the <span class="blank" id="clueS2c">___________</span> to the <span class="blank" id="clueS2d">___________</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 3: DERIVING THE COSINE RULE (INTERACTIVE 7-STEP PROOF) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s3" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 3: Deriving the Cosine Rule from Pythagoras</h2>
+      <p class="subtitle">Why can't we use <em>a² + b² = c²</em> on every vector triangle? Because most triangles have <strong>no right angle</strong>! Step through the 7-step derivation below — you can even <strong>drag vertex A</strong> to reshape the triangle!</p>
+      <div class="canvaswrap">
+        <canvas id="c3" width="700" height="400"></canvas>
+      </div>
+      <div class="btns" style="justify-content:space-between; align-items:center;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn ghost" id="s3Prev" type="button">← Previous Step</button>
+          <button class="btn primary" id="s3Next" type="button">Next Step →</button>
+        </div>
+        <button class="btn purple sm" id="s3VecToggle" type="button">Overlay Vector Labels (A⃗, B⃗, R⃗)</button>
+      </div>
+      <div class="formula-banner" id="s3FormulaBox">
+        Goal: Connect sides <em>a</em>, <em>b</em>, <em>c</em> and angle <em>C</em> in any triangle!
+      </div>
+      <div class="clue">
+        <strong class="tag">Vector Triangle Bridge (Crucial for Physics!)</strong>
+        When vectors <strong>A</strong> and <strong>B</strong> are placed <strong>head-to-tail</strong> with interior triangle angle <strong>θ</strong>:<br>
+        <span style="font-size:1.05rem; font-weight:700; color:var(--ink);">R² = A² + B² − 2AB cos(θ)</span> &nbsp;&nbsp;(where <strong>θ = 180° − φ</strong> if φ is the angle between their directions!)
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Interactive Step Check (<span id="s3StepCounter">Step 0 of 7</span>)</h3>
+        <div id="s3ActiveExplain" style="font-size:.94rem; margin-bottom:10px;">
+          Click <strong>Next Step</strong> (or select Step 1 below) to drop an altitude and begin deriving the Cosine Rule.
+        </div>
+        <div id="s3QuizWrap" hidden>
+          <div style="font-weight:700; font-size:.92rem; color:var(--brand);" id="s3QuizQ"></div>
+          <div class="choice-grid" id="s3QuizChoices"></div>
+          <div class="feedback" id="s3QuizFb"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>7-Step Derivation Roadmap</h3>
+        <div class="step-list" id="s3Roadmap"></div>
+        <div class="clue">
+          <strong class="tag">Worksheet 03 Clue</strong>
+          Cosine Rule: <span class="blank" id="clueS3Formula">______________________</span><br>
+          Key identity used in Step 7: <span class="blank" id="clueS3Id">________________</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 4: GUIDED -> INDEPENDENT PRACTICE (10 SCAFFOLDED QUESTIONS) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s4" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 4: Cosine Rule Practice — Fading Scaffolds (10 Questions)</h2>
+      <p class="subtitle">Start with full step-by-step guidance in <strong>Level 1</strong>, move to lighter hints in <strong>Level 2</strong>, then solve real Physics vector problems independently in <strong>Level 3</strong>!</p>
+
+      <div class="seg" id="s4LevelSeg" role="radiogroup" aria-label="Practice Questions">
+        <button type="button" data-q="0" aria-checked="true">L1 · Q1</button>
+        <button type="button" data-q="1" aria-checked="false">L1 · Q2</button>
+        <button type="button" data-q="2" aria-checked="false">L1 · Q3</button>
+        <button type="button" data-q="3" aria-checked="false">L2 · Q4</button>
+        <button type="button" data-q="4" aria-checked="false">L2 · Q5</button>
+        <button type="button" data-q="5" aria-checked="false">L2 · Q6</button>
+        <button type="button" data-q="6" aria-checked="false">L3 · Q7 (Tugboats)</button>
+        <button type="button" data-q="7" aria-checked="false">L3 · Q8 (Hiker)</button>
+        <button type="button" data-q="8" aria-checked="false">L3 · Q9 (Plane)</button>
+        <button type="button" data-q="9" aria-checked="false">L3 · Q10 (Crate)</button>
+      </div>
+
+      <div class="canvaswrap">
+        <canvas id="c4" width="700" height="335"></canvas>
+      </div>
+
+      <div class="scaffold-box" id="s4WorkArea"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Scaffold Level &amp; Score</h3>
+        <div class="readouts" style="margin-top:0;">
+          <div class="ro"><span class="lbl">Current Level</span><span class="val" id="s4LvlBadge" style="font-size:1.02rem;">Level 1: Full Guide</span></div>
+          <div class="ro"><span class="lbl">Questions Solved</span><span class="val" id="s4ScoreOut">0 / 10</span></div>
+        </div>
+        <div id="s4HintCard" style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--soft); border:1px solid var(--line); font-size:.9rem;">
+          <strong>Calculator Tip:</strong> Make sure your calculator is in <strong>DEG (Degrees)</strong> mode — check <code>cos 60° = 0.5</code>!
+        </div>
+        <div class="btns">
+          <button class="btn ghost sm" id="s4HintBtn" type="button">Show Step Hint</button>
+          <button class="btn primary sm" id="s4NextQBtn" type="button">Next Question →</button>
+        </div>
+        <div id="s4ExtraHint" class="feedback" style="color:var(--blue); font-weight:400; margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Common Pitfalls to Watch Out For</h3>
+        <div class="step-list" style="margin:0;">
+          <div class="step-item" style="cursor:default;"><strong>1. Order of Operations:</strong> Calculate <code>2ab cos(θ)</code> completely <em>before</em> subtracting from <code>a² + b²</code>.</div>
+          <div class="step-item" style="cursor:default;"><strong>2. Obtuse Angles (&gt; 90°):</strong> When <code>θ &gt; 90°</code>, <code>cos(θ)</code> is <strong>negative</strong>! Subtracting a negative adds to <code>a² + b²</code>.</div>
+          <div class="step-item" style="cursor:default;"><strong>3. Don't Forget √:</strong> The formula gives <code>R²</code> — always take the <strong>square root</strong> at the end!</div>
+        </div>
+        <div class="clue">
+          <strong class="tag">Worksheet 04 Progress</strong>
+          Solve at least <strong>5 questions</strong> (including at least 2 from Level 3) to complete Station 4: <span class="blank" id="clueS4Done">In Progress</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 5: COMPARE SCALE DRAWING VS COSINE RULE -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s5" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 5: Compare — Scale Drawing vs. Cosine Rule</h2>
+      <p class="subtitle">Create any two vectors <strong>A</strong> and <strong>B</strong> and see how the <strong>head-to-tail scale drawing</strong> (with protractor) matches the <strong>Cosine Rule</strong> calculation to the decimal!</p>
+      <div class="canvaswrap">
+        <canvas id="c5" width="700" height="410"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn purple sm" id="s5ProtBtn" type="button">Toggle Protractor</button>
+        <button class="btn ghost sm" id="s5Preset1" type="button">Test: 6 N &amp; 4 N (φ = 60°)</button>
+        <button class="btn ghost sm" id="s5Preset2" type="button">Test: 7 N &amp; 5 N (φ = 90°)</button>
+        <button class="btn ghost sm" id="s5Preset3" type="button">Test: 8 N &amp; 5 N (φ = 120°)</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl">Angle Between Directions (φ)</span><span class="val" id="s5OutPhi">60°</span></div>
+        <div class="ro"><span class="lbl">Triangle Interior Angle (θ)</span><span class="val" id="s5OutTheta">120°</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--green);">Scale Drawing R</span><span class="val" id="s5OutDraw" style="color:var(--green);">8.72 N</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--blue);">Cosine Rule R</span><span class="val" id="s5OutCos" style="color:var(--blue);">8.72 N</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Adjust Vectors A &amp; B</h3>
+        <div class="row">
+          <label for="s5LenA" style="color:var(--blue);">Vector A Magnitude (N)</label>
+          <div class="num-wrap"><output id="s5LenAOut">6.0 N</output></div>
+          <input type="range" id="s5LenA" min="1" max="10" step="0.5" value="6">
+        </div>
+        <div class="row amber">
+          <label for="s5LenB" style="color:var(--amber);">Vector B Magnitude (N)</label>
+          <div class="num-wrap"><output id="s5LenBOut">4.0 N</output></div>
+          <input type="range" id="s5LenB" min="1" max="10" step="0.5" value="4">
+        </div>
+        <div class="row purple">
+          <label for="s5Phi" style="color:var(--purple);">Angle φ between A and B (°)</label>
+          <div class="num-wrap"><output id="s5PhiOut">60°</output></div>
+          <input type="range" id="s5Phi" min="0" max="180" step="5" value="60">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Live Cosine Rule Working</h3>
+        <div id="s5LiveCalc" style="font-size:.93rem; line-height:1.7; background:var(--soft); padding:11px 13px; border-radius:10px; border:1px solid var(--line);"></div>
+        <div class="clue">
+          <strong class="tag">Special Case Discovery!</strong>
+          Try setting <strong>φ = 90°</strong> above! When θ = 90°, what is <code>cos(90°)</code>?<br>
+          <code>cos(90°) =</code> <span class="blank" id="clueS5Cos90">___</span>, so the Cosine Rule reduces straight back to <span class="blank" id="clueS5Pyth">__________________</span>!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Prev/Next -->
+  <div class="footer-nav">
+    <button class="btn ghost" id="btnPrev" type="button">← Previous Station</button>
+    <span style="color:var(--muted); font-size:.9rem;" id="stationLabel">Station 1 of 5</span>
+    <button class="btn primary" id="btnNext" type="button">Next Station →</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* =========================================================================
+     THEME, TABS & PROGRESS
+  ========================================================================= */
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", () => {
+    const dark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    themeBtn.textContent = dark ? "Dark Mode" : "Light Mode";
+    redrawAll();
+  });
+
+  const tabs = [...document.querySelectorAll(".tab")];
+  const panels = [...document.querySelectorAll("section.panel")];
+  const completed = new Set();
+  let currentIdx = 0;
+
+  function markDone(id) {
+    if (completed.has(id)) return;
+    completed.add(id);
+    const t = tabs.find(b => b.dataset.tab === id);
+    if (t) { t.classList.add("done"); t.querySelector(".dot").textContent = "✓"; }
+    document.getElementById("progText").textContent = `${completed.size} / 5 Stations`;
+    document.getElementById("progBar").style.width = `${(completed.size / 5) * 100}%`;
+  }
+
+  function reveal(id, text) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.classList.add("revealed");
+  }
+
+  function switchTab(idx) {
+    currentIdx = Math.max(0, Math.min(tabs.length - 1, idx));
+    tabs.forEach((t, i) => t.setAttribute("aria-selected", i === currentIdx ? "true" : "false"));
+    panels.forEach((p, i) => p.hidden = i !== currentIdx);
+    document.getElementById("stationLabel").textContent = `Station ${currentIdx + 1} of ${tabs.length}`;
+    document.getElementById("btnPrev").disabled = currentIdx === 0;
+    document.getElementById("btnNext").disabled = currentIdx === tabs.length - 1;
+    redrawAll();
+  }
+  tabs.forEach((t, i) => t.addEventListener("click", () => switchTab(i)));
+  document.getElementById("btnPrev").addEventListener("click", () => switchTab(currentIdx - 1));
+  document.getElementById("btnNext").addEventListener("click", () => switchTab(currentIdx + 1));
+
+  /* =========================================================================
+     SHARED DRAWING HELPERS — CLEAN NON-OVERLAPPING LABELS & PROTRACTOR
+  ========================================================================= */
+  const DEG = Math.PI / 180;
+  function css(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
+  function normDeg(a) { return ((a % 360) + 360) % 360; }
+  function angleDiff(a, b) {
+    let d = Math.abs(normDeg(a) - normDeg(b));
+    return d > 180 ? 360 - d : d;
+  }
+
+  function getCanvasPos(canvas, evt) {
+    const r = canvas.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return {
+      x: (clientX - r.left) * (canvas.width / r.width),
+      y: (clientY - r.top) * (canvas.height / r.height)
+    };
+  }
+
+  function distToSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const l2 = dx * dx + dy * dy;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    let t = ((px - x1) * dx + (py - y1) * dy) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function drawGrid(ctx, w, h, step = 28) {
+    ctx.fillStyle = css("--panel");
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = css("--line");
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+    // Scale badge in bottom-right
+    ctx.fillStyle = css("--soft");
+    ctx.strokeStyle = css("--line");
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(w - 134, h - 32, 124, 24, 6);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = css("--muted");
+    ctx.font = "700 12px 'Atkinson Hyperlegible', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Scale: 1 sq = 1 N", w - 72, h - 20);
+  }
+
+  // Clean pill label helper that never bleeds into lines
+  function drawPillLabel(ctx, x, y, text, color, borderColor = null) {
+    ctx.save();
+    ctx.font = "700 13px 'Atkinson Hyperlegible', sans-serif";
+    const tw = ctx.measureText(text).width;
+    const padX = 7, h = 22;
+    // Clamp inside canvas bounds
+    const cw = ctx.canvas.width, ch = ctx.canvas.height;
+    const cx = Math.max(tw / 2 + padX + 4, Math.min(cw - tw / 2 - padX - 4, x));
+    const cy = Math.max(h / 2 + 4, Math.min(ch - h / 2 - 4, y));
+
+    ctx.fillStyle = css("--panel");
+    ctx.globalAlpha = 0.96;
+    ctx.beginPath();
+    ctx.roundRect(cx - tw / 2 - padX, cy - h / 2, tw + padX * 2, h, 6);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    if (borderColor) {
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  /**
+   * Draw a crisp vector arrow with smart non-overlapping label placement.
+   * opts: {
+   *   label: string,
+   *   dashed: boolean,
+   *   doubleHead: boolean,
+   *   awayFrom: {x, y} | null  // pushes label outward away from this point (e.g. triangle centroid!)
+   *   placeAtTip: boolean      // places label cleanly past the arrowhead (great for Station 1 with protractor!)
+   *   offset: number           // normal offset distance (default 26)
+   * }
+   */
+  function drawArrow(ctx, x1, y1, x2, y2, color, width = 3.5, opts = {}) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ang = Math.atan2(dy, dx);
+    const headLen = Math.min(15, Math.max(9, len * 0.22));
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    if (opts.dashed) ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - Math.cos(ang) * (headLen * 0.72), y2 - Math.sin(ang) * (headLen * 0.72));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    function headAt(hx, hy) {
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx - headLen * Math.cos(ang - 0.42), hy - headLen * Math.sin(ang - 0.42));
+      ctx.lineTo(hx - headLen * Math.cos(ang + 0.42), hy - headLen * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+    }
+    headAt(x2, y2);
+    if (opts.doubleHead && len > 32) {
+      headAt(x2 - Math.cos(ang) * 9, y2 - Math.sin(ang) * 9);
+    }
+
+    // Tail dot
+    ctx.beginPath();
+    ctx.arc(x1, y1, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Smart label placement
+    if (opts.label) {
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      let lx, ly;
+      if (opts.placeAtTip) {
+        // Place cleanly 42px beyond the arrowhead along the vector direction so it clears the drag ring
+        const push = 42;
+        lx = x2 + Math.cos(ang) * push;
+        ly = y2 + Math.sin(ang) * push;
+      } else {
+        // Perpendicular unit normal
+        let nx = -Math.sin(ang), ny = Math.cos(ang);
+        const off = opts.offset || 27;
+        if (opts.awayFrom) {
+          // Choose the normal side pointing AWAY from awayFrom (e.g. centroid)
+          const vx = mx - opts.awayFrom.x, vy = my - opts.awayFrom.y;
+          if (nx * vx + ny * vy < 0) { nx = -nx; ny = -ny; }
+        }
+        lx = mx + nx * off;
+        ly = my + ny * off;
+      }
+      drawPillLabel(ctx, lx, ly, opts.label, color, color);
+    }
+  }
+
+  // Spacious, High-Legibility Translucent Protractor
+  function drawProtractor(ctx, prot) {
+    if (!prot.visible) return;
+    const { x, y, r, rotDeg } = prot;
+    const rotRad = -rotDeg * DEG;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotRad);
+
+    // Translucent semicircular body
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, -Math.PI, true);
+    ctx.closePath();
+    ctx.fillStyle = root.getAttribute("data-theme") === "dark"
+      ? "rgba(167, 139, 250, 0.14)"
+      : "rgba(124, 58, 237, 0.08)";
+    ctx.fill();
+    ctx.strokeStyle = css("--purple");
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner cutout arc
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.56, 0, -Math.PI, true);
+    ctx.strokeStyle = "rgba(124, 58, 237, 0.28)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Baseline & center crosshair
+    ctx.beginPath();
+    ctx.moveTo(-r, 0); ctx.lineTo(r, 0);
+    ctx.moveTo(0, 8); ctx.lineTo(0, -16);
+    ctx.strokeStyle = css("--purple");
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Degree ticks (0 to 180)
+    for (let deg = 0; deg <= 180; deg += 1) {
+      const a = -deg * DEG;
+      const isMajor = deg % 10 === 0;
+      const isMid = deg % 5 === 0 && !isMajor;
+      const tickLen = isMajor ? 13 : (isMid ? 8 : 4.5);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      ctx.lineTo(Math.cos(a) * (r - tickLen), Math.sin(a) * (r - tickLen));
+      ctx.strokeStyle = isMajor ? css("--purple") : "rgba(124,58,237,0.42)";
+      ctx.lineWidth = isMajor ? 1.5 : 0.85;
+      ctx.stroke();
+
+      // Faint radial guide every 30°
+      if (deg > 0 && deg < 180 && deg % 30 === 0) {
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (r * 0.56), Math.sin(a) * (r * 0.56));
+        ctx.lineTo(Math.cos(a) * (r - 15), Math.sin(a) * (r - 15));
+        ctx.strokeStyle = "rgba(124,58,237,0.18)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Outer scale labels every 20° (spacious, readable, upright)
+      if (deg % 20 === 0) {
+        ctx.save();
+        const lr = r - 24;
+        ctx.translate(Math.cos(a) * lr, Math.sin(a) * lr);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.fillStyle = css("--ink");
+        ctx.font = "700 10.5px 'Atkinson Hyperlegible', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(deg + "°", 0, 0);
+        ctx.restore();
+      }
+      // Inner supplementary scale every 30° (skip 0 and 180 to keep baseline uncluttered)
+      if (deg >= 30 && deg <= 150 && deg % 30 === 0) {
+        ctx.save();
+        const ir = r - 44;
+        ctx.translate(Math.cos(a) * ir, Math.sin(a) * ir);
+        ctx.rotate(a + Math.PI / 2);
+        ctx.fillStyle = css("--muted");
+        ctx.font = "700 9.5px 'Atkinson Hyperlegible', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText((180 - deg) + "°", 0, 0);
+        ctx.restore();
+      }
+    }
+
+    // Center drag handle
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fillStyle = css("--panel");
+    ctx.fill();
+    ctx.strokeStyle = css("--purple");
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Rotate handle on the right (0° edge)
+    ctx.beginPath();
+    ctx.arc(r + 14, 0, 9, 0, Math.PI * 2);
+    ctx.fillStyle = css("--purple");
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("↻", r + 14, 0.5);
+
+    ctx.restore();
+  }
+
+  function hitTestProtractor(prot, px, py) {
+    if (!prot.visible) return null;
+    const dx = px - prot.x, dy = py - prot.y;
+    const rotRad = -prot.rotDeg * DEG;
+    const rx = prot.x + Math.cos(rotRad) * (prot.r + 14);
+    const ry = prot.y + Math.sin(rotRad) * (prot.r + 14);
+    if (Math.hypot(px - rx, py - ry) < 17) return "rotate";
+    if (Math.hypot(dx, dy) < 18) return "move";
+    const localX = dx * Math.cos(-rotRad) - dy * Math.sin(-rotRad);
+    const localY = dx * Math.sin(-rotRad) + dy * Math.cos(-rotRad);
+    if (localY <= 8 && Math.hypot(localX, localY) <= prot.r) return "move";
+    return null;
+  }
+
+  /* =========================================================================
+     STATION 1: FREELY MOVABLE VECTOR A & B + PROTRACTOR
+  ========================================================================= */
+  const c1 = document.getElementById("c1");
+  const ctx1 = c1.getContext("2d");
+  const S1_SCALE = 28;
+  const s1 = {
+    ax: 168, ay: 308, lenA: 6, angA: 20,
+    bx: 420, by: 308, lenB: 4, angB: 80,
+    prot: { visible: false, x: 168, y: 308, r: 136, rotDeg: 0 },
+    drag: null, dragOffX: 0, dragOffY: 0,
+    interacted: false, usedProt: false
+  };
+
+  function s1TipA() {
+    return { x: s1.ax + s1.lenA * S1_SCALE * Math.cos(s1.angA * DEG), y: s1.ay - s1.lenA * S1_SCALE * Math.sin(s1.angA * DEG) };
+  }
+  function s1TipB() {
+    return { x: s1.bx + s1.lenB * S1_SCALE * Math.cos(s1.angB * DEG), y: s1.by - s1.lenB * S1_SCALE * Math.sin(s1.angB * DEG) };
+  }
+
+  function s1CheckDone() {
+    if (s1.interacted && s1.usedProt) {
+      reveal("clueS1Dir", "direction");
+      reveal("clueS1Mag", "magnitude");
+      markDone("s1");
+    }
+  }
+
+  function s1SyncInputs() {
+    document.getElementById("s1LenA").value = s1.lenA;
+    document.getElementById("s1NumLenA").value = s1.lenA;
+    document.getElementById("s1AngA").value = Math.round(s1.angA);
+    document.getElementById("s1NumAngA").value = Math.round(s1.angA);
+    document.getElementById("s1LenB").value = s1.lenB;
+    document.getElementById("s1NumLenB").value = s1.lenB;
+    document.getElementById("s1AngB").value = Math.round(s1.angB);
+    document.getElementById("s1NumAngB").value = Math.round(s1.angB);
+    document.getElementById("s1ProtRot").value = Math.round(s1.prot.rotDeg);
+    document.getElementById("s1ProtRotLbl").textContent = Math.round(s1.prot.rotDeg) + "°";
+
+    document.getElementById("s1OutA").textContent = `${s1.lenA.toFixed(1)} N @ ${Math.round(s1.angA)}°`;
+    document.getElementById("s1OutB").textContent = `${s1.lenB.toFixed(1)} N @ ${Math.round(s1.angB)}°`;
+    document.getElementById("s1OutPhi").textContent = `${angleDiff(s1.angA, s1.angB).toFixed(1)}°`;
+    document.getElementById("s1OutProtRot").textContent = s1.prot.visible ? `${Math.round(s1.prot.rotDeg)}°` : "Off";
+  }
+
+  function drawS1() {
+    drawGrid(ctx1, c1.width, c1.height, S1_SCALE);
+    const tipA = s1TipA();
+    const tipB = s1TipB();
+
+    // Subtle horizontal reference lines from each tail
+    ctx1.save();
+    ctx1.strokeStyle = css("--muted");
+    ctx1.globalAlpha = 0.45;
+    ctx1.setLineDash([4, 4]);
+    ctx1.lineWidth = 1.1;
+    ctx1.beginPath();
+    ctx1.moveTo(s1.ax, s1.ay); ctx1.lineTo(s1.ax + 120, s1.ay);
+    ctx1.moveTo(s1.bx, s1.by); ctx1.lineTo(s1.bx + 120, s1.by);
+    ctx1.stroke();
+    ctx1.restore();
+
+    // Draw Protractor UNDER vectors & labels so arrows and labels stay crystal clear!
+    drawProtractor(ctx1, s1.prot);
+
+    // If tails are snapped together, draw clean φ arc
+    const tailsTogether = Math.hypot(s1.ax - s1.bx, s1.ay - s1.by) < 6;
+    const phi = angleDiff(s1.angA, s1.angB);
+    if (tailsTogether && phi > 2 && phi < 178) {
+      let start = normDeg(s1.angA), end = normDeg(s1.angB);
+      let ccwDist = normDeg(end - start);
+      let sDeg = ccwDist <= 180 ? start : end;
+      let span = ccwDist <= 180 ? ccwDist : 360 - ccwDist;
+      ctx1.save();
+      ctx1.beginPath();
+      ctx1.arc(s1.ax, s1.ay, 42, -sDeg * DEG, -(sDeg + span) * DEG, true);
+      ctx1.strokeStyle = css("--brand");
+      ctx1.lineWidth = 2.2;
+      ctx1.stroke();
+      const midRad = -(sDeg + span / 2) * DEG;
+      drawPillLabel(ctx1, s1.ax + Math.cos(midRad) * 66, s1.ay + Math.sin(midRad) * 66, `φ = ${phi.toFixed(0)}°`, css("--brand"));
+      ctx1.restore();
+    }
+
+    // Draw Vector A and Vector B with labels cleanly placed PAST the arrowhead so they NEVER crowd the protractor!
+    drawArrow(ctx1, s1.ax, s1.ay, tipA.x, tipA.y, css("--blue"), 4, { label: `A = ${s1.lenA.toFixed(1)} N`, placeAtTip: true });
+    drawArrow(ctx1, s1.bx, s1.by, tipB.x, tipB.y, css("--amber"), 4, { label: `B = ${s1.lenB.toFixed(1)} N`, placeAtTip: true });
+
+    // Subtle resize rings on arrowheads
+    [ {p: tipA, c: css("--blue")}, {p: tipB, c: css("--amber")} ].forEach(item => {
+      ctx1.beginPath();
+      ctx1.arc(item.p.x, item.p.y, 10, 0, Math.PI * 2);
+      ctx1.strokeStyle = item.c;
+      ctx1.globalAlpha = 0.35;
+      ctx1.lineWidth = 2;
+      ctx1.stroke();
+      ctx1.globalAlpha = 1;
+    });
+  }
+
+  function bindS1Input(rangeId, numId, key, isAngle) {
+    const rEl = document.getElementById(rangeId);
+    const nEl = document.getElementById(numId);
+    const onChange = (val) => {
+      let v = parseFloat(val);
+      if (isNaN(v)) return;
+      v = isAngle ? Math.max(0, Math.min(360, v)) : Math.max(1, Math.min(12, v));
+      s1[key] = v; s1.interacted = true;
+      s1SyncInputs(); drawS1(); s1CheckDone();
+    };
+    rEl.addEventListener("input", () => onChange(rEl.value));
+    nEl.addEventListener("input", () => onChange(nEl.value));
+  }
+  bindS1Input("s1LenA", "s1NumLenA", "lenA", false);
+  bindS1Input("s1AngA", "s1NumAngA", "angA", true);
+  bindS1Input("s1LenB", "s1NumLenB", "lenB", false);
+  bindS1Input("s1AngB", "s1NumAngB", "angB", true);
+
+  document.getElementById("s1ToggleProt").addEventListener("click", () => {
+    s1.prot.visible = !s1.prot.visible;
+    if (s1.prot.visible) { s1.usedProt = true; s1CheckDone(); }
+    const vis = s1.prot.visible;
+    document.getElementById("s1ToggleProt").textContent = vis ? "Hide Protractor" : "Show Protractor";
+    ["s1SnapProtA", "s1SnapProtB", "s1AlignProtA", "s1ResetProt"].forEach(id => document.getElementById(id).disabled = !vis);
+    document.getElementById("s1ProtRotRow").style.display = vis ? "grid" : "none";
+    s1SyncInputs(); drawS1();
+  });
+  document.getElementById("s1SnapProtA").addEventListener("click", () => { s1.prot.x = s1.ax; s1.prot.y = s1.ay; drawS1(); });
+  document.getElementById("s1SnapProtB").addEventListener("click", () => { s1.prot.x = s1.bx; s1.prot.y = s1.by; drawS1(); });
+  document.getElementById("s1AlignProtA").addEventListener("click", () => {
+    s1.prot.x = s1.ax; s1.prot.y = s1.ay; s1.prot.rotDeg = s1.angA > 180 ? s1.angA - 360 : s1.angA;
+    s1SyncInputs(); drawS1();
+  });
+  document.getElementById("s1ResetProt").addEventListener("click", () => { s1.prot.rotDeg = 0; s1SyncInputs(); drawS1(); });
+  document.getElementById("s1ProtRot").addEventListener("input", (e) => { s1.prot.rotDeg = Number(e.target.value); s1SyncInputs(); drawS1(); });
+  document.getElementById("s1SnapTails").addEventListener("click", () => { s1.bx = s1.ax; s1.by = s1.ay; drawS1(); });
+  document.getElementById("s1SpreadVecs").addEventListener("click", () => { s1.ax = 168; s1.ay = 308; s1.bx = 420; s1.by = 308; drawS1(); });
+
+  function applyS1Preset(la, aa, lb, ab) {
+    s1.lenA = la; s1.angA = aa; s1.lenB = lb; s1.angB = ab;
+    s1.ax = 252; s1.ay = 308; s1.bx = 252; s1.by = 308;
+    s1.prot.x = s1.ax; s1.prot.y = s1.ay;
+    s1.interacted = true;
+    s1SyncInputs(); drawS1(); s1CheckDone();
+  }
+  document.getElementById("s1Preset1").addEventListener("click", () => applyS1Preset(6, 0, 4, 60));
+  document.getElementById("s1Preset2").addEventListener("click", () => applyS1Preset(8, 15, 5, 135));
+  document.getElementById("s1Preset3").addEventListener("click", () => applyS1Preset(7, 0, 5, 45));
+  document.getElementById("s1Preset4").addEventListener("click", () => applyS1Preset(5, 30, 6, 120));
+
+  // Pointer interaction on Canvas 1: drag tips to resize/rotate, drag shafts/tails to MOVE vectors, drag protractor
+  c1.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const p = getCanvasPos(c1, e);
+    const tipA = s1TipA(), tipB = s1TipB();
+    const ph = hitTestProtractor(s1.prot, p.x, p.y);
+
+    if (ph === "rotate") { s1.drag = "protRot"; return; }
+    if (Math.hypot(p.x - tipA.x, p.y - tipA.y) < 18) { s1.drag = "tipA"; return; }
+    if (Math.hypot(p.x - tipB.x, p.y - tipB.y) < 18) { s1.drag = "tipB"; return; }
+    // Check vector shafts/tails BEFORE protractor body so vectors can always be moved!
+    if (distToSeg(p.x, p.y, s1.bx, s1.by, tipB.x, tipB.y) < 14) {
+      s1.drag = "moveB"; s1.dragOffX = p.x - s1.bx; s1.dragOffY = p.y - s1.by; return;
+    }
+    if (distToSeg(p.x, p.y, s1.ax, s1.ay, tipA.x, tipA.y) < 14) {
+      s1.drag = "moveA"; s1.dragOffX = p.x - s1.ax; s1.dragOffY = p.y - s1.ay; return;
+    }
+    if (ph === "move") {
+      s1.drag = "protMove"; s1.dragOffX = p.x - s1.prot.x; s1.dragOffY = p.y - s1.prot.y;
+    }
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!s1.drag) return;
+    e.preventDefault();
+    const p = getCanvasPos(c1, e);
+    if (s1.drag === "tipA") {
+      const dx = p.x - s1.ax, dy = s1.ay - p.y;
+      s1.lenA = Math.max(1, Math.min(12, Math.round((Math.hypot(dx, dy) / S1_SCALE) * 2) / 2));
+      s1.angA = normDeg(Math.round(Math.atan2(dy, dx) / DEG));
+      s1.interacted = true; s1SyncInputs(); drawS1(); s1CheckDone();
+    } else if (s1.drag === "tipB") {
+      const dx = p.x - s1.bx, dy = s1.by - p.y;
+      s1.lenB = Math.max(1, Math.min(12, Math.round((Math.hypot(dx, dy) / S1_SCALE) * 2) / 2));
+      s1.angB = normDeg(Math.round(Math.atan2(dy, dx) / DEG));
+      s1.interacted = true; s1SyncInputs(); drawS1(); s1CheckDone();
+    } else if (s1.drag === "moveA") {
+      let nx = Math.max(35, Math.min(c1.width - 35, p.x - s1.dragOffX));
+      let ny = Math.max(35, Math.min(c1.height - 35, p.y - s1.dragOffY));
+      // Gentle magnetic snap to B's tail or head if very close
+      const tipB = s1TipB();
+      if (Math.hypot(nx - s1.bx, ny - s1.by) < 14) { nx = s1.bx; ny = s1.by; }
+      else if (Math.hypot(nx - tipB.x, ny - tipB.y) < 14) { nx = tipB.x; ny = tipB.y; }
+      s1.ax = nx; s1.ay = ny; s1.interacted = true; drawS1(); s1CheckDone();
+    } else if (s1.drag === "moveB") {
+      let nx = Math.max(35, Math.min(c1.width - 35, p.x - s1.dragOffX));
+      let ny = Math.max(35, Math.min(c1.height - 35, p.y - s1.dragOffY));
+      const tipA = s1TipA();
+      if (Math.hypot(nx - s1.ax, ny - s1.ay) < 14) { nx = s1.ax; ny = s1.ay; }
+      else if (Math.hypot(nx - tipA.x, ny - tipA.y) < 14) { nx = tipA.x; ny = tipA.y; }
+      s1.bx = nx; s1.by = ny; s1.interacted = true; drawS1(); s1CheckDone();
+    } else if (s1.drag === "protMove") {
+      s1.prot.x = Math.max(40, Math.min(c1.width - 40, p.x - s1.dragOffX));
+      s1.prot.y = Math.max(40, Math.min(c1.height - 40, p.y - s1.dragOffY));
+      drawS1();
+    } else if (s1.drag === "protRot") {
+      s1.prot.rotDeg = Math.round(Math.atan2(s1.prot.y - p.y, p.x - s1.prot.x) / DEG);
+      s1SyncInputs(); drawS1();
+    }
+  });
+  window.addEventListener("pointerup", () => { s1.drag = null; });
+
+  /* =========================================================================
+     STATION 2: HEAD-TO-TAIL CONSTRUCTION & DRAW RESULTANT (CLEAN LABELS!)
+  ========================================================================= */
+  const c2 = document.getElementById("c2");
+  const ctx2 = c2.getContext("2d");
+  const S2_SCALE = 28;
+  const s2 = {
+    ax: 168, ay: 318,
+    lenA: 6, angA: 0,
+    lenB: 4, angB: 60,
+    bx: 168, by: 318,
+    placedHT: false,
+    drawMode: false,
+    resultantDrawn: false,
+    showBA: false,
+    drawingR: null,
+    prot: { visible: false, x: 336, y: 318, r: 128, rotDeg: 0 },
+    drag: null, dragOffX: 0, dragOffY: 0
+  };
+
+  function s2HeadA() {
+    return { x: s2.ax + s2.lenA * S2_SCALE * Math.cos(s2.angA * DEG), y: s2.ay - s2.lenA * S2_SCALE * Math.sin(s2.angA * DEG) };
+  }
+  function s2HeadB() {
+    return { x: s2.bx + s2.lenB * S2_SCALE * Math.cos(s2.angB * DEG), y: s2.by - s2.lenB * S2_SCALE * Math.sin(s2.angB * DEG) };
+  }
+
+  function s2SetStatus(cls, msg, badgeText, badgeCls) {
+    const bar = document.getElementById("s2Status");
+    bar.className = "status-bar " + cls;
+    document.getElementById("s2StatusMsg").innerHTML = msg;
+    const b = document.getElementById("s2StepBadge");
+    b.textContent = badgeText;
+    b.className = "badge " + badgeCls;
+  }
+
+  function s2UpdateUI() {
+    document.getElementById("s2LenA").value = s2.lenA;
+    document.getElementById("s2NumLenA").value = s2.lenA;
+    document.getElementById("s2AngA").value = s2.angA;
+    document.getElementById("s2NumAngA").value = s2.angA;
+    document.getElementById("s2LenB").value = s2.lenB;
+    document.getElementById("s2NumLenB").value = s2.lenB;
+    document.getElementById("s2AngB").value = s2.angB;
+    document.getElementById("s2NumAngB").value = s2.angB;
+    document.getElementById("s2ProtRot").value = Math.round(s2.prot.rotDeg);
+    document.getElementById("s2ProtRotLbl").textContent = Math.round(s2.prot.rotDeg) + "°";
+
+    document.getElementById("s2OutA").textContent = `${s2.lenA.toFixed(1)} N @ ${s2.angA}°`;
+    document.getElementById("s2OutB").textContent = `${s2.lenB.toFixed(1)} N @ ${s2.angB}°`;
+
+    const phi = angleDiff(s2.angA, s2.angB);
+    const theta = 180 - phi;
+    document.getElementById("s2OutTheta").textContent = s2.placedHT ? `${theta.toFixed(1)}°` : "Place B first";
+
+    const rx = s2.lenA * Math.cos(s2.angA * DEG) + s2.lenB * Math.cos(s2.angB * DEG);
+    const ry = s2.lenA * Math.sin(s2.angA * DEG) + s2.lenB * Math.sin(s2.angB * DEG);
+    const rMag = Math.hypot(rx, ry);
+    const rAng = normDeg(Math.atan2(ry, rx) / DEG);
+    document.getElementById("s2OutR").textContent = s2.resultantDrawn ? `${rMag.toFixed(2)} N @ ${rAng.toFixed(1)}°` : "Draw R first";
+
+    document.getElementById("s2DrawModeBtn").disabled = !s2.placedHT;
+    document.getElementById("s2SwapOrder").disabled = !s2.resultantDrawn;
+    document.getElementById("s2SnapProtJoint").disabled = !s2.prot.visible;
+    document.getElementById("s2SnapProtTail").disabled = !s2.prot.visible;
+
+    document.getElementById("s2Rule1").className = "step-item " + (s2.placedHT ? "done" : "active");
+    document.getElementById("s2Rule2").className = "step-item " + (s2.resultantDrawn ? "done" : (s2.placedHT ? "active" : ""));
+    document.getElementById("s2Rule3").className = "step-item " + (s2.resultantDrawn ? "active" : "");
+  }
+
+  function s2ResetConstruction() {
+    s2.placedHT = false; s2.drawMode = false; s2.resultantDrawn = false; s2.showBA = false; s2.drawingR = null;
+    s2.ax = 168; s2.ay = 318; s2.bx = s2.ax; s2.by = s2.ay;
+    s2SetStatus("step-active",
+      "<strong>Step 1 of 3:</strong> Grab Vector <strong>B</strong> (amber) and drag its <strong>tail</strong> onto the <strong>head (tip) of Vector A</strong>.",
+      "Step 1: Place Head-to-Tail", "blue");
+    s2UpdateUI(); drawS2();
+  }
+
+  function s2SnapHeadToTail() {
+    const ha = s2HeadA();
+    s2.bx = ha.x; s2.by = ha.y;
+    s2.placedHT = true; s2.drawMode = true;
+    s2SetStatus("step-active",
+      "<strong>Step 2 of 3:</strong> Great! Now click and drag from the <strong>Tail of A</strong> (green ring) to the <strong>Head of B</strong> to draw the Resultant <strong>R</strong>!",
+      "Step 2: Draw Resultant R", "green");
+    s2UpdateUI(); drawS2();
+  }
+
+  function drawS2() {
+    drawGrid(ctx2, c2.width, c2.height, S2_SCALE);
+    const ha = s2HeadA();
+    const hb = s2HeadB();
+
+    // Draw Protractor underneath arrows so labels stay crisp
+    drawProtractor(ctx2, s2.prot);
+
+    // Triangle centroid for pushing ALL labels cleanly OUTSIDE the triangle!
+    const centroid = s2.placedHT
+      ? { x: (s2.ax + ha.x + hb.x) / 3, y: (s2.ay + ha.y + hb.y) / 3 }
+      : null;
+
+    if (s2.showBA && s2.resultantDrawn) {
+      const b1x = s2.ax + s2.lenB * S2_SCALE * Math.cos(s2.angB * DEG);
+      const b1y = s2.ay - s2.lenB * S2_SCALE * Math.sin(s2.angB * DEG);
+      drawArrow(ctx2, s2.ax, s2.ay, b1x, b1y, css("--amber"), 2.5, { label: "B (1st)", dashed: true, awayFrom: centroid, offset: 26 });
+      drawArrow(ctx2, b1x, b1y, hb.x, hb.y, css("--blue"), 2.5, { label: "A (2nd)", dashed: true, awayFrom: centroid, offset: 26 });
+    }
+
+    if (!s2.placedHT) {
+      ctx2.save();
+      ctx2.beginPath(); ctx2.arc(ha.x, ha.y, 16, 0, Math.PI * 2);
+      ctx2.strokeStyle = css("--amber"); ctx2.setLineDash([4, 3]); ctx2.lineWidth = 2.2; ctx2.stroke();
+      ctx2.setLineDash([]);
+      drawPillLabel(ctx2, ha.x, ha.y - 28, "Drop tail of B here", css("--amber"));
+      ctx2.restore();
+    }
+
+    drawArrow(ctx2, s2.ax, s2.ay, ha.x, ha.y, css("--blue"), 4, {
+      label: `A = ${s2.lenA.toFixed(1)} N`,
+      awayFrom: centroid,
+      placeAtTip: !s2.placedHT,
+      offset: 28
+    });
+    drawArrow(ctx2, s2.bx, s2.by, hb.x, hb.y, css("--amber"), 4, {
+      label: `B = ${s2.lenB.toFixed(1)} N`,
+      awayFrom: centroid,
+      placeAtTip: !s2.placedHT,
+      offset: 28
+    });
+
+    if (s2.placedHT && !s2.resultantDrawn) {
+      ctx2.save();
+      ctx2.beginPath(); ctx2.arc(s2.ax, s2.ay, 14, 0, Math.PI * 2);
+      ctx2.fillStyle = "rgba(5,150,105,0.16)"; ctx2.fill();
+      ctx2.strokeStyle = css("--green"); ctx2.lineWidth = 2.2; ctx2.stroke();
+      drawPillLabel(ctx2, s2.ax - 44, s2.ay + 28, "START: Tail of A", css("--green"));
+
+      ctx2.beginPath(); ctx2.arc(hb.x, hb.y, 14, 0, Math.PI * 2);
+      ctx2.fillStyle = "rgba(5,150,105,0.16)"; ctx2.fill();
+      ctx2.strokeStyle = css("--green"); ctx2.setLineDash([4, 3]); ctx2.lineWidth = 2.2; ctx2.stroke();
+      ctx2.setLineDash([]);
+      drawPillLabel(ctx2, hb.x, hb.y - 26, "END: Head of B", css("--green"));
+      ctx2.restore();
+    }
+
+    if (s2.drawingR) {
+      drawArrow(ctx2, s2.drawingR.x1, s2.drawingR.y1, s2.drawingR.x2, s2.drawingR.y2, css("--green"), 3.5, { label: "R?", dashed: true, awayFrom: centroid, offset: 26 });
+    }
+
+    if (s2.resultantDrawn) {
+      const rx = s2.lenA * Math.cos(s2.angA * DEG) + s2.lenB * Math.cos(s2.angB * DEG);
+      const ry = s2.lenA * Math.sin(s2.angA * DEG) + s2.lenB * Math.sin(s2.angB * DEG);
+      const rMag = Math.hypot(rx, ry);
+      // Push R label cleanly OUTSIDE the triangle away from centroid so it NEVER touches θ!
+      drawArrow(ctx2, s2.ax, s2.ay, hb.x, hb.y, css("--green"), 4.5, {
+        label: `R = ${rMag.toFixed(2)} N`,
+        doubleHead: true,
+        awayFrom: centroid,
+        offset: 28
+      });
+
+      // Interior angle θ cleanly INSIDE the arc
+      const backA = normDeg(s2.angA + 180);
+      const dirB = normDeg(s2.angB);
+      let ccw = normDeg(dirB - backA);
+      let sDeg = ccw <= 180 ? backA : dirB;
+      let span = ccw <= 180 ? ccw : 360 - ccw;
+      if (span > 4 && span < 176) {
+        ctx2.save();
+        ctx2.beginPath();
+        ctx2.arc(ha.x, ha.y, 30, -sDeg * DEG, -(sDeg + span) * DEG, true);
+        ctx2.strokeStyle = css("--brand"); ctx2.lineWidth = 2.2; ctx2.stroke();
+        const mRad = -(sDeg + span / 2) * DEG;
+        drawPillLabel(ctx2, ha.x + Math.cos(mRad) * 52, ha.y + Math.sin(mRad) * 52, `θ = ${span.toFixed(0)}°`, css("--brand"));
+        ctx2.restore();
+      }
+    }
+  }
+
+  function bindS2Input(rangeId, numId, key, isAngle) {
+    const rEl = document.getElementById(rangeId), nEl = document.getElementById(numId);
+    const onChange = (val) => {
+      let v = parseFloat(val);
+      if (isNaN(v)) return;
+      v = isAngle ? Math.max(0, Math.min(360, v)) : Math.max(1, Math.min(10, v));
+      s2[key] = v; s2ResetConstruction();
+    };
+    rEl.addEventListener("input", () => onChange(rEl.value));
+    nEl.addEventListener("input", () => onChange(nEl.value));
+  }
+  bindS2Input("s2LenA", "s2NumLenA", "lenA", false);
+  bindS2Input("s2AngA", "s2NumAngA", "angA", true);
+  bindS2Input("s2LenB", "s2NumLenB", "lenB", false);
+  bindS2Input("s2AngB", "s2NumAngB", "angB", true);
+
+  const s2Presets = {
+    c1: { lenA: 6, angA: 0, lenB: 4, angB: 60 },
+    c2: { lenA: 5, angA: 0, lenB: 5, angB: 90 },
+    c3: { lenA: 8, angA: 0, lenB: 5, angB: 120 }
+  };
+  document.getElementById("s2PresetSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("s2PresetSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      const pr = s2Presets[btn.dataset.p];
+      s2.lenA = pr.lenA; s2.angA = pr.angA; s2.lenB = pr.lenB; s2.angB = pr.angB;
+      s2ResetConstruction();
+    });
+  });
+
+  document.getElementById("s2SnapBtn").addEventListener("click", s2SnapHeadToTail);
+  document.getElementById("s2DrawModeBtn").addEventListener("click", () => {
+    if (!s2.placedHT) return;
+    s2.drawMode = true; s2.resultantDrawn = false;
+    s2SetStatus("step-active", "<strong>Draw Resultant:</strong> Drag from the <strong>Tail of A</strong> to the <strong>Head of B</strong>.", "Step 2: Draw Resultant R", "green");
+    drawS2();
+  });
+  document.getElementById("s2SwapOrder").addEventListener("click", () => {
+    s2.showBA = !s2.showBA;
+    document.getElementById("s2SwapOrder").textContent = s2.showBA ? "Hide B + A" : "Compare B + A";
+    drawS2();
+  });
+  document.getElementById("s2Reset").addEventListener("click", s2ResetConstruction);
+
+  document.getElementById("s2ProtBtn").addEventListener("click", () => {
+    s2.prot.visible = !s2.prot.visible;
+    const ha = s2HeadA();
+    if (s2.prot.visible) { s2.prot.x = ha.x; s2.prot.y = ha.y; }
+    document.getElementById("s2ProtBtn").textContent = s2.prot.visible ? "Hide Protractor" : "Show Protractor";
+    document.getElementById("s2ProtRotRow").style.display = s2.prot.visible ? "grid" : "none";
+    s2UpdateUI(); drawS2();
+  });
+  document.getElementById("s2SnapProtJoint").addEventListener("click", () => { const ha = s2HeadA(); s2.prot.x = ha.x; s2.prot.y = ha.y; drawS2(); });
+  document.getElementById("s2SnapProtTail").addEventListener("click", () => { s2.prot.x = s2.ax; s2.prot.y = s2.ay; drawS2(); });
+  document.getElementById("s2ProtRot").addEventListener("input", (e) => { s2.prot.rotDeg = Number(e.target.value); s2UpdateUI(); drawS2(); });
+
+  c2.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    const p = getCanvasPos(c2, e);
+    const ph = hitTestProtractor(s2.prot, p.x, p.y);
+    if (ph === "rotate") { s2.drag = "protRot"; return; }
+    if (s2.placedHT && s2.drawMode && !s2.resultantDrawn && ph !== "move") {
+      s2.drag = "drawR"; s2.drawingR = { x1: p.x, y1: p.y, x2: p.x, y2: p.y }; drawS2(); return;
+    }
+    const hb = s2HeadB();
+    if (!s2.placedHT && distToSeg(p.x, p.y, s2.bx, s2.by, hb.x, hb.y) < 18) {
+      s2.drag = "moveB"; s2.dragOffX = p.x - s2.bx; s2.dragOffY = p.y - s2.by; return;
+    }
+    if (ph === "move") {
+      s2.drag = "protMove"; s2.dragOffX = p.x - s2.prot.x; s2.dragOffY = p.y - s2.prot.y;
+    }
+  });
+  window.addEventListener("pointermove", (e) => {
+    if (!s2.drag) return;
+    e.preventDefault();
+    const p = getCanvasPos(c2, e);
+    if (s2.drag === "moveB") {
+      s2.bx = p.x - s2.dragOffX; s2.by = p.y - s2.dragOffY;
+      const ha = s2HeadA();
+      if (Math.hypot(s2.bx - ha.x, s2.by - ha.y) < 26) { s2.drag = null; s2SnapHeadToTail(); return; }
+      drawS2();
+    } else if (s2.drag === "drawR") {
+      s2.drawingR.x2 = p.x; s2.drawingR.y2 = p.y; drawS2();
+    } else if (s2.drag === "protMove") {
+      s2.prot.x = Math.max(40, Math.min(c2.width - 40, p.x - s2.dragOffX));
+      s2.prot.y = Math.max(40, Math.min(c2.height - 40, p.y - s2.dragOffY)); drawS2();
+    } else if (s2.drag === "protRot") {
+      s2.prot.rotDeg = Math.round(Math.atan2(s2.prot.y - p.y, p.x - s2.prot.x) / DEG);
+      s2UpdateUI(); drawS2();
+    }
+  });
+  window.addEventListener("pointerup", () => {
+    if (s2.drag === "drawR" && s2.drawingR) {
+      const r = s2.drawingR, hb = s2HeadB();
+      const startAtTailA = Math.hypot(r.x1 - s2.ax, r.y1 - s2.ay) < 30;
+      const endAtHeadB = Math.hypot(r.x2 - hb.x, r.y2 - hb.y) < 30;
+      const startAtHeadB = Math.hypot(r.x1 - hb.x, r.y1 - hb.y) < 30;
+      const endAtTailA = Math.hypot(r.x2 - s2.ax, r.y2 - s2.ay) < 30;
+      s2.drawingR = null;
+      if (startAtTailA && endAtHeadB) {
+        s2.resultantDrawn = true; s2.drawMode = false;
+        s2SetStatus("step-ok",
+          "<strong>Awesome!</strong> You drew Resultant <strong>R</strong> from the <strong>Tail of A</strong> to the <strong>Head of B</strong>! Try the Protractor or <em>Compare B + A</em>.",
+          "✓ Construction Complete!", "green");
+        reveal("clueS2a", "tail"); reveal("clueS2b", "head");
+        reveal("clueS2c", "tail of the first vector"); reveal("clueS2d", "head of the second vector");
+        markDone("s2");
+      } else if (startAtHeadB && endAtTailA) {
+        s2SetStatus("step-warn", "<strong>Backwards arrow!</strong> Always start at the <strong>TAIL of A</strong> and point to the <strong>HEAD of B</strong>.", "Try Again: Tail A → Head B", "amber");
+      } else {
+        s2SetStatus("step-warn", "<strong>Missed a vertex!</strong> Press inside the green circle at the <strong>Tail of A</strong> and release at the <strong>Head of B</strong>.", "Try Again", "amber");
+      }
+      s2UpdateUI(); drawS2();
+    }
+    s2.drag = null;
+  });
+
+  /* =========================================================================
+     STATION 3: DERIVING THE COSINE RULE (7-STEP VISUAL PROOF)
+  ========================================================================= */
+  const c3 = document.getElementById("c3");
+  const ctx3 = c3.getContext("2d");
+
+  const s3Steps = [
+    { title: "Start: General Triangle ABC", explain: "Label sides <strong>a, b, c</strong> opposite vertices <strong>A, B, C</strong>. There is no right angle yet, so we cannot directly use Pythagoras' theorem. Drag vertex <strong>A</strong> if you like!", formula: "Goal: Express side <em>c</em> using sides <em>a</em>, <em>b</em> and angle <em>C</em>", quiz: null },
+    { title: "1. Drop Altitude h from A", explain: "Drop a perpendicular line (altitude <strong>h</strong>) from vertex <strong>A</strong> down to side <strong>a</strong>, meeting it at point <strong>D</strong> at 90°.", formula: "Altitude AD = <em>h</em> creates two right-angled triangles: △ACD and △ADB", quiz: { q: "What kind of triangles does the altitude AD create?", choices: ["Two equilateral triangles", "Two right-angled triangles", "Two isosceles triangles", "Two identical triangles"], ans: 1 } },
+    { title: "2. Split Base a into x and (a − x)", explain: "Point <strong>D</strong> splits side <strong>a</strong> into two pieces. Let the left piece <strong>CD = x</strong>, so the remaining piece on the right is <strong>DB = a − x</strong>.", formula: "Base split: CD = <em>x</em> &nbsp;and&nbsp; DB = <em>a − x</em>", quiz: { q: "If the whole bottom side is a and CD = x, what is DB?", choices: ["a + x", "x − a", "a − x", "a / x"], ans: 2 } },
+    { title: "3. SOH CAH TOA in Left △ACD", explain: "In right triangle <strong>ACD</strong>, hypotenuse = <strong>b</strong>, adjacent = <strong>x</strong>, opposite = <strong>h</strong>. Rearrange <code>cos C = x/b</code> and <code>sin C = h/b</code>.", formula: "<em>x</em> = <em>b</em> cos <em>C</em> &nbsp;&nbsp;and&nbsp;&nbsp; <em>h</em> = <em>b</em> sin <em>C</em>", quiz: { q: "From cos C = x / b and sin C = h / b, what are x and h?", choices: ["x = b cos C,  h = b sin C", "x = b sin C,  h = b cos C", "x = cos C / b,  h = sin C / b", "x = b tan C,  h = b cos C"], ans: 0 } },
+    { title: "4. Pythagoras in Right △ADB", explain: "Now look at right triangle <strong>ADB</strong> on the right. Its hypotenuse is <strong>c</strong>, and its two legs are <strong>h</strong> and <strong>(a − x)</strong>.", formula: "<em>c</em>² = <em>h</em>² + (<em>a − x</em>)²", quiz: { q: "Write Pythagoras' theorem for right triangle ADB:", choices: ["c² = h² + x²", "c² = h² + (a − x)²", "a² = h² + c²", "c² = h² − (a − x)²"], ans: 1 } },
+    { title: "5. Substitute x and h", explain: "Replace <strong>h</strong> with <strong>b sin C</strong> and <strong>x</strong> with <strong>b cos C</strong> so everything is in terms of <em>a, b,</em> and <em>C</em>.", formula: "<em>c</em>² = (<em>b</em> sin <em>C</em>)² + (<em>a − b</em> cos <em>C</em>)²", quiz: null },
+    { title: "6. Expand (a − b cos C)²", explain: "Expand the bracket using <code>(p − q)² = p² − 2pq + q²</code>: here <code>p = a</code> and <code>q = b cos C</code>.", formula: "<em>c</em>² = <em>b</em>² sin²<em>C</em> + <em>a</em>² − 2<em>ab</em> cos <em>C</em> + <em>b</em>² cos²<em>C</em>", quiz: { q: "What is the middle term when expanding (a − b cos C)²?", choices: ["+ 2ab cos C", "− ab cos C", "− 2ab cos C", "− b² cos C"], ans: 2 } },
+    { title: "7. Group & Use sin²C + cos²C = 1", explain: "Group the two <strong>b²</strong> terms: <code>b²(sin²C + cos²C)</code>. Since <strong>sin²C + cos²C = 1</strong>, this simplifies to <strong>b²</strong>!", formula: "<strong>The Cosine Rule: &nbsp; c² = a² + b² − 2ab cos C</strong>", quiz: { q: "Using sin²C + cos²C = 1, what does b²(sin²C + cos²C) simplify to?", choices: ["0", "b²", "2b²", "b² cos C"], ans: 1 } }
+  ];
+
+  const s3 = { step: 0, vecMode: false, Cx: 130, Cy: 320, Bx: 575, By: 320, Ax: 275, Ay: 92, dragA: false, answered: new Set() };
+
+  function buildS3Roadmap() {
+    const list = document.getElementById("s3Roadmap");
+    list.innerHTML = "";
+    s3Steps.forEach((st, idx) => {
+      if (idx === 0) return;
+      const div = document.createElement("div");
+      div.className = "step-item" + (idx === s3.step ? " active" : (idx < s3.step ? " done" : ""));
+      div.innerHTML = `<strong>${st.title}</strong>`;
+      div.addEventListener("click", () => { s3.step = idx; s3RenderUI(); drawS3(); });
+      list.appendChild(div);
+    });
+  }
+
+  function s3RenderUI() {
+    const st = s3Steps[s3.step];
+    document.getElementById("s3StepCounter").textContent = `Step ${s3.step} of 7`;
+    document.getElementById("s3ActiveExplain").innerHTML = st.explain;
+    document.getElementById("s3FormulaBox").innerHTML = st.formula;
+    document.getElementById("s3Prev").disabled = s3.step === 0;
+    document.getElementById("s3Next").disabled = s3.step === 7;
+    buildS3Roadmap();
+
+    const qWrap = document.getElementById("s3QuizWrap");
+    const qChoices = document.getElementById("s3QuizChoices");
+    const qFb = document.getElementById("s3QuizFb");
+    qFb.textContent = ""; qFb.className = "feedback";
+
+    if (st.quiz) {
+      qWrap.hidden = false;
+      document.getElementById("s3QuizQ").textContent = "Quick Check: " + st.quiz.q;
+      qChoices.innerHTML = "";
+      st.quiz.choices.forEach((ch, ci) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice-btn" + (s3.answered.has(s3.step) && ci === st.quiz.ans ? " ok" : "");
+        b.textContent = ch;
+        b.addEventListener("click", () => {
+          if (ci === st.quiz.ans) {
+            b.classList.add("ok");
+            qFb.textContent = "✓ Spot on! Write this in your worksheet.";
+            qFb.className = "feedback ok";
+            s3.answered.add(s3.step);
+            if (s3.step === 7) { reveal("clueS3Formula", "c² = a² + b² − 2ab cos C"); reveal("clueS3Id", "sin²C + cos²C = 1"); markDone("s3"); }
+          } else {
+            b.classList.add("bad");
+            qFb.textContent = "Not quite — look closely at the highlighted triangle and try again.";
+            qFb.className = "feedback bad";
+          }
+        });
+        qChoices.appendChild(b);
+      });
+    } else { qWrap.hidden = true; }
+
+    if (s3.step === 7) { reveal("clueS3Formula", "c² = a² + b² − 2ab cos C"); reveal("clueS3Id", "sin²C + cos²C = 1"); markDone("s3"); }
+  }
+
+  function drawS3() {
+    ctx3.fillStyle = css("--panel");
+    ctx3.fillRect(0, 0, c3.width, c3.height);
+    const { Cx, Cy, Bx, By, Ax, Ay, step, vecMode } = s3;
+    const Dx = Ax, Dy = Cy;
+    const centroid = { x: (Cx + Bx + Ax) / 3, y: (Cy + By + Ay) / 3 };
+
+    if (step >= 1) {
+      ctx3.beginPath(); ctx3.moveTo(Cx, Cy); ctx3.lineTo(Dx, Dy); ctx3.lineTo(Ax, Ay); ctx3.closePath();
+      ctx3.fillStyle = step === 3 ? "rgba(37,99,235,0.18)" : "rgba(37,99,235,0.06)"; ctx3.fill();
+      ctx3.beginPath(); ctx3.moveTo(Dx, Dy); ctx3.lineTo(Bx, By); ctx3.lineTo(Ax, Ay); ctx3.closePath();
+      ctx3.fillStyle = step === 4 ? "rgba(217,119,6,0.2)" : "rgba(217,119,6,0.06)"; ctx3.fill();
+    }
+
+    if (vecMode) {
+      drawArrow(ctx3, Bx, By, Cx, Cy, css("--blue"), 4, { label: "A⃗ (side a)", awayFrom: centroid, offset: 30 });
+      drawArrow(ctx3, Cx, Cy, Ax, Ay, css("--amber"), 4, { label: "B⃗ (side b)", awayFrom: centroid, offset: 30 });
+      drawArrow(ctx3, Bx, By, Ax, Ay, css("--green"), 4.2, { label: "R⃗ (side c)", doubleHead: true, awayFrom: centroid, offset: 30 });
+    } else {
+      ctx3.strokeStyle = css("--ink"); ctx3.lineWidth = 3;
+      ctx3.beginPath(); ctx3.moveTo(Cx, Cy); ctx3.lineTo(Bx, By); ctx3.lineTo(Ax, Ay); ctx3.closePath(); ctx3.stroke();
+    }
+
+    const angCA = Math.atan2(Ay - Cy, Ax - Cx);
+    ctx3.beginPath(); ctx3.arc(Cx, Cy, 38, 0, angCA, true);
+    ctx3.strokeStyle = css("--brand"); ctx3.lineWidth = 2.4; ctx3.stroke();
+    drawPillLabel(ctx3, Cx + 56, Cy - 20, vecMode ? "θ (C)" : "C", css("--brand"));
+
+    if (step >= 1) {
+      ctx3.save();
+      ctx3.strokeStyle = css("--red"); ctx3.lineWidth = 2.6; ctx3.setLineDash([7, 5]);
+      ctx3.beginPath(); ctx3.moveTo(Ax, Ay); ctx3.lineTo(Dx, Dy); ctx3.stroke();
+      ctx3.setLineDash([]);
+      ctx3.strokeRect(Dx, Dy - 13, 13, 13);
+      drawPillLabel(ctx3, Dx + (step >= 3 ? 46 : 20), (Ay + Dy) / 2, step >= 3 ? "h = b sin C" : "h", css("--red"));
+      ctx3.fillStyle = css("--ink"); ctx3.font = "700 14px 'Atkinson Hyperlegible', sans-serif"; ctx3.textAlign = "center";
+      ctx3.fillText("D", Dx, Dy + 18);
+      ctx3.restore();
+    }
+
+    if (step >= 2) {
+      drawPillLabel(ctx3, (Cx + Dx) / 2, Cy + 24, step >= 3 ? "x = b cos C" : "x", css("--blue"));
+      drawPillLabel(ctx3, (Dx + Bx) / 2, Cy + 24, step >= 5 ? "a − b cos C" : "a − x", css("--amber"));
+      ctx3.strokeStyle = css("--muted"); ctx3.lineWidth = 1.3;
+      ctx3.beginPath(); ctx3.moveTo(Cx, Cy + 44); ctx3.lineTo(Cx, Cy + 50); ctx3.lineTo(Bx, Cy + 50); ctx3.lineTo(Bx, Cy + 44); ctx3.stroke();
+      ctx3.fillStyle = css("--muted"); ctx3.font = "700 13.5px 'Atkinson Hyperlegible', sans-serif"; ctx3.textAlign = "center";
+      ctx3.fillText(vecMode ? "a = |A⃗|" : "a", (Cx + Bx) / 2, Cy + 67);
+    } else if (!vecMode) {
+      drawPillLabel(ctx3, (Cx + Bx) / 2, Cy + 24, "a", css("--ink"));
+    }
+
+    if (!vecMode) {
+      drawPillLabel(ctx3, (Cx + Ax) / 2 - 24, (Cy + Ay) / 2 - 6, "b", css("--ink"));
+      drawPillLabel(ctx3, (Ax + Bx) / 2 + 24, (Ay + By) / 2 - 6, "c", css("--ink"));
+    }
+
+    ctx3.fillStyle = css("--ink"); ctx3.font = "700 16px 'Atkinson Hyperlegible', sans-serif"; ctx3.textAlign = "center";
+    ctx3.fillText("C", Cx - 18, Cy + 6);
+    ctx3.fillText("B", Bx + 18, By + 6);
+    ctx3.fillText("A", Ax, Ay - 18);
+
+    ctx3.beginPath(); ctx3.arc(Ax, Ay, 8, 0, Math.PI * 2);
+    ctx3.fillStyle = css("--blue"); ctx3.fill(); ctx3.strokeStyle = "#fff"; ctx3.lineWidth = 2; ctx3.stroke();
+  }
+
+  document.getElementById("s3Prev").addEventListener("click", () => { s3.step = Math.max(0, s3.step - 1); s3RenderUI(); drawS3(); });
+  document.getElementById("s3Next").addEventListener("click", () => { s3.step = Math.min(7, s3.step + 1); s3RenderUI(); drawS3(); });
+  document.getElementById("s3VecToggle").addEventListener("click", () => {
+    s3.vecMode = !s3.vecMode;
+    document.getElementById("s3VecToggle").textContent = s3.vecMode ? "Show Standard Triangle (a, b, c)" : "Overlay Vector Labels (A⃗, B⃗, R⃗)";
+    drawS3();
+  });
+  c3.addEventListener("pointerdown", (e) => { const p = getCanvasPos(c3, e); if (Math.hypot(p.x - s3.Ax, p.y - s3.Ay) < 22) { e.preventDefault(); s3.dragA = true; } });
+  window.addEventListener("pointermove", (e) => {
+    if (!s3.dragA) return; e.preventDefault();
+    const p = getCanvasPos(c3, e);
+    s3.Ax = Math.max(s3.Cx + 60, Math.min(s3.Bx - 75, p.x));
+    s3.Ay = Math.max(45, Math.min(s3.Cy - 80, p.y)); drawS3();
+  });
+  window.addEventListener("pointerup", () => { s3.dragA = false; });
+
+  /* =========================================================================
+     STATION 4: 10 SCAFFOLDED PRACTICE QUESTIONS (L1: 3, L2: 3, L3: 4)
+  ========================================================================= */
+  const c4 = document.getElementById("c4");
+  const ctx4 = c4.getContext("2d");
+
+  const s4Questions = [
+    { level: 1, levelLabel: "Level 1: Full Guide", title: "Q1 (Guided Triangle): Find missing side c",
+      prompt: "In triangle ABC, a = 8 cm, b = 6 cm, and included angle C = 50°. Fill in each step to find c.",
+      a: 8, b: 6, theta: 50, unit: "cm", isVector: false, phi: null,
+      hint: "8² + 6² = 100. 2(8)(6)cos(50°) ≈ 61.71. c² = 100 − 61.71 = 38.29 → c ≈ 6.19 cm." },
+    { level: 1, levelLabel: "Level 1: Full Guide", title: "Q2 (Guided Vector — Obtuse θ): Find Resultant R",
+      prompt: "Forces A = 6 N and B = 4 N are placed head-to-tail with interior angle θ = 120°. Follow each step to find R.",
+      a: 6, b: 4, theta: 120, unit: "N", isVector: true, phi: 60,
+      hint: "cos(120°) = −0.5! So 2(6)(4)cos(120°) = −24. Subtracting −24 gives 52 − (−24) = 76 → R ≈ 8.72 N." },
+    { level: 1, levelLabel: "Level 1: Full Guide", title: "Q3 (Guided Vector — Acute θ): Find Resultant R",
+      prompt: "Forces A = 9 N and B = 5 N are placed head-to-tail with interior angle θ = 70°. Follow each step to find R.",
+      a: 9, b: 5, theta: 70, unit: "N", isVector: true, phi: 110,
+      hint: "9² + 5² = 106. 2(9)(5)cos(70°) ≈ 30.78. R² = 106 − 30.78 = 75.22 → R ≈ 8.67 N." },
+    { level: 2, levelLabel: "Level 2: Partial Scaffold", title: "Q4 (Partial Scaffold): Acute Angle φ = 45°",
+      prompt: "Vector A = 7 N (east) and Vector B = 5 N at φ = 45° above east. Find the interior angle θ = 180° − φ, then calculate R.",
+      a: 7, b: 5, theta: 135, unit: "N", isVector: true, phi: 45,
+      hint: "θ = 180° − 45° = 135°. R² = 7² + 5² − 2(7)(5)cos(135°) = 74 − (−49.50) = 123.50 → R ≈ 11.11 N." },
+    { level: 2, levelLabel: "Level 2: Partial Scaffold", title: "Q5 (Partial Scaffold): Obtuse Angle φ = 115°",
+      prompt: "Force A = 10 N and Force B = 7 N act at φ = 115° to each other. Find the interior angle θ, then find R.",
+      a: 10, b: 7, theta: 65, unit: "N", isVector: true, phi: 115,
+      hint: "θ = 180° − 115° = 65°. R² = 10² + 7² − 2(10)(7)cos(65°) = 149 − 59.17 = 89.83 → R ≈ 9.48 N." },
+    { level: 2, levelLabel: "Level 2: Partial Scaffold", title: "Q6 (Partial Scaffold): Larger Forces φ = 60°",
+      prompt: "Force A = 12 N and Force B = 8 N act at φ = 60° to each other. Find the interior angle θ, then find R.",
+      a: 12, b: 8, theta: 120, unit: "N", isVector: true, phi: 60,
+      hint: "θ = 180° − 60° = 120°. R² = 144 + 64 − 2(12)(8)(−0.5) = 208 + 96 = 304 → R ≈ 17.44 N." },
+    { level: 3, levelLabel: "Level 3: Independent (Solo)", title: "Q7 (Solo): Two Tugboats Pulling a Barge",
+      prompt: "Two tugboats pull a barge with forces of 450 N and 600 N. The angle between their tow cables is φ = 50°. Calculate the resultant force R (in N).",
+      a: 450, b: 600, theta: 130, unit: "N", isVector: true, phi: 50,
+      hint: "θ = 180° − 50° = 130°. R² = 450² + 600² − 2(450)(600)cos(130°) = 909605 → R ≈ 953.7 N." },
+    { level: 3, levelLabel: "Level 3: Independent (Solo)", title: "Q8 (Solo): Two-Leg Hike Displacement",
+      prompt: "A hiker walks 5.0 km due East, then 3.5 km at 40° North of East (φ = 40°). Calculate the magnitude of the resultant displacement R (in km).",
+      a: 5.0, b: 3.5, theta: 140, unit: "km", isVector: true, phi: 40,
+      hint: "θ = 180° − 40° = 140°. R² = 5² + 3.5² − 2(5)(3.5)cos(140°) = 64.06 → R ≈ 8.00 km." },
+    { level: 3, levelLabel: "Level 3: Independent (Solo)", title: "Q9 (Solo): Airplane in a Crosswind",
+      prompt: "An airplane flies at 240 km/h while a wind blows at 65 km/h at an angle φ = 110° to the plane's heading. Calculate the plane's resultant ground speed R (in km/h).",
+      a: 240, b: 65, theta: 70, unit: "km/h", isVector: true, phi: 110,
+      hint: "θ = 180° − 110° = 70°. R² = 240² + 65² − 2(240)(65)cos(70°) = 61825 − 10671 = 51154 → R ≈ 226.2 km/h." },
+    { level: 3, levelLabel: "Level 3: Independent (Solo)", title: "Q10 (Solo): Two Friends Pulling a Heavy Crate",
+      prompt: "Two friends pull a crate with ropes at φ = 75° to each other, using forces of 85 N and 110 N. Calculate the resultant force R (in N).",
+      a: 85, b: 110, theta: 105, unit: "N", isVector: true, phi: 75,
+      hint: "θ = 180° − 75° = 105°. R² = 85² + 110² − 2(85)(110)cos(105°) = 19325 + 4839.9 = 24164.9 → R ≈ 155.5 N." }
+  ];
+
+  const s4 = { qIdx: 0, solved: new Set(), showVisualForSolo: false };
+
+  function qStats(q) {
+    const sumSq = q.a * q.a + q.b * q.b;
+    const twoAbCos = 2 * q.a * q.b * Math.cos(q.theta * DEG);
+    const cSq = sumSq - twoAbCos;
+    return { sumSq, twoAbCos, cSq, c: Math.sqrt(cSq) };
+  }
+  function closeEnough(val, target, tol = 0.08) {
+    return !isNaN(val) && Math.abs(val - target) <= Math.max(tol, Math.abs(target) * 0.015);
+  }
+
+  function drawS4() {
+    ctx4.fillStyle = css("--panel");
+    ctx4.fillRect(0, 0, c4.width, c4.height);
+    const q = s4Questions[s4.qIdx];
+    const st = qStats(q);
+
+    if (q.level === 3 && !s4.solved.has(s4.qIdx) && !s4.showVisualForSolo) {
+      ctx4.fillStyle = css("--soft"); ctx4.strokeStyle = css("--line"); ctx4.lineWidth = 1.5;
+      ctx4.beginPath(); ctx4.roundRect(40, 35, c4.width - 80, c4.height - 70, 14); ctx4.fill(); ctx4.stroke();
+      ctx4.fillStyle = css("--brand"); ctx4.font = "700 18px 'Atkinson Hyperlegible', sans-serif"; ctx4.textAlign = "center";
+      ctx4.fillText("Level 3 — Independent Challenge (No Scaffold)", c4.width / 2, 120);
+      ctx4.fillStyle = css("--ink"); ctx4.font = "400 15px 'Atkinson Hyperlegible', sans-serif";
+      ctx4.fillText("Sketch the head-to-tail vector triangle on your worksheet first,", c4.width / 2, 156);
+      ctx4.fillText("find the interior angle θ, and calculate the resultant R below.", c4.width / 2, 182);
+      ctx4.fillStyle = css("--muted"); ctx4.font = "700 13.5px 'Atkinson Hyperlegible', sans-serif";
+      ctx4.fillText("(Click 'Show Vector Diagram' if you want to check your sketch!)", c4.width / 2, 224);
+      return;
+    }
+
+    const maxLen = Math.max(q.a, q.b, st.c);
+    const scale = 200 / maxLen;
+    const turnDeg = 180 - q.theta;
+    const p1 = { x: 0, y: 0 }, p2 = { x: q.a * scale, y: 0 };
+    const p3 = { x: p2.x + q.b * scale * Math.cos(turnDeg * DEG), y: p2.y - q.b * scale * Math.sin(turnDeg * DEG) };
+    const minX = Math.min(p1.x, p2.x, p3.x), maxX = Math.max(p1.x, p2.x, p3.x);
+    const minY = Math.min(p1.y, p2.y, p3.y), maxY = Math.max(p1.y, p2.y, p3.y);
+    const offX = (c4.width - (maxX - minX)) / 2 - minX;
+    const offY = (c4.height - (maxY - minY)) / 2 - minY + 14;
+
+    const A1 = { x: p1.x + offX, y: p1.y + offY };
+    const A2 = { x: p2.x + offX, y: p2.y + offY };
+    const B2 = { x: p3.x + offX, y: p3.y + offY };
+    const centroid = { x: (A1.x + A2.x + B2.x) / 3, y: (A1.y + A2.y + B2.y) / 3 };
+
+    if (q.isVector) {
+      if (q.phi !== null) {
+        ctx4.save();
+        ctx4.strokeStyle = css("--muted"); ctx4.setLineDash([5, 4]); ctx4.lineWidth = 1.5;
+        ctx4.beginPath(); ctx4.moveTo(A2.x, A2.y); ctx4.lineTo(A2.x + 88, A2.y); ctx4.stroke();
+        ctx4.setLineDash([]);
+        ctx4.beginPath(); ctx4.arc(A2.x, A2.y, 34, 0, -q.phi * DEG, true);
+        ctx4.strokeStyle = css("--purple"); ctx4.lineWidth = 2; ctx4.stroke();
+        const midPhi = -(q.phi / 2) * DEG;
+        drawPillLabel(ctx4, A2.x + Math.cos(midPhi) * 62, A2.y + Math.sin(midPhi) * 62, `φ = ${q.phi}°`, css("--purple"));
+        ctx4.restore();
+      }
+      drawArrow(ctx4, A1.x, A1.y, A2.x, A2.y, css("--blue"), 4, { label: `A = ${q.a} ${q.unit}`, awayFrom: centroid, offset: 28 });
+      drawArrow(ctx4, A2.x, A2.y, B2.x, B2.y, css("--amber"), 4, { label: `B = ${q.b} ${q.unit}`, awayFrom: centroid, offset: 28 });
+      const rLbl = s4.solved.has(s4.qIdx) ? `R = ${st.c.toFixed(2)} ${q.unit}` : "R = ?";
+      drawArrow(ctx4, A1.x, A1.y, B2.x, B2.y, css("--green"), 4, { label: rLbl, dashed: !s4.solved.has(s4.qIdx), doubleHead: true, awayFrom: centroid, offset: 28 });
+    } else {
+      ctx4.strokeStyle = css("--ink"); ctx4.lineWidth = 3;
+      ctx4.beginPath(); ctx4.moveTo(A1.x, A1.y); ctx4.lineTo(A2.x, A2.y); ctx4.lineTo(B2.x, B2.y); ctx4.closePath(); ctx4.stroke();
+      drawPillLabel(ctx4, (A1.x + A2.x) / 2, A1.y + 26, `a = ${q.a} ${q.unit}`, css("--blue"));
+      drawPillLabel(ctx4, (A2.x + B2.x) / 2 + 34, (A2.y + B2.y) / 2, `b = ${q.b} ${q.unit}`, css("--amber"));
+      drawPillLabel(ctx4, (A1.x + B2.x) / 2 - 36, (A1.y + B2.y) / 2 - 12, s4.solved.has(s4.qIdx) ? `c = ${st.c.toFixed(2)} ${q.unit}` : "c = ?", css("--green"));
+    }
+
+    // Interior angle arc cleanly inside
+    ctx4.save();
+    ctx4.beginPath(); ctx4.arc(A2.x, A2.y, 26, -Math.PI, -(Math.PI - q.theta * DEG), false);
+    ctx4.strokeStyle = css("--brand"); ctx4.lineWidth = 2.4; ctx4.stroke();
+    const midInt = -(Math.PI - (q.theta / 2) * DEG);
+    const thetaLabel = (q.level === 2 && !s4.solved.has(s4.qIdx)) ? "θ = ?" : (q.isVector ? `θ = ${q.theta}°` : `C = ${q.theta}°`);
+    drawPillLabel(ctx4, A2.x + Math.cos(midInt) * 52, A2.y + Math.sin(midInt) * 52, thetaLabel, css("--brand"));
+    ctx4.restore();
+  }
+
+  function renderS4Question() {
+    const q = s4Questions[s4.qIdx], st = qStats(q);
+    s4.showVisualForSolo = false;
+    document.getElementById("s4LvlBadge").textContent = q.levelLabel;
+    document.getElementById("s4ExtraHint").textContent = "";
+    const box = document.getElementById("s4WorkArea");
+
+    let html = `<h3 style="margin-bottom:4px;">${q.title}</h3><p class="subtitle" style="margin-bottom:10px;">${q.prompt}</p>`;
+    if (q.level === 1) {
+      const sym = q.isVector ? "R" : "c", angSym = q.isVector ? "θ" : "C";
+      html += `
+        <div class="calc-row"><strong>Formula:</strong> <code>${sym}² = a² + b² − 2ab cos(${angSym})</code></div>
+        <div class="calc-row"><strong>Step 1:</strong> <code>a² + b² = ${q.a}² + ${q.b}² =</code> <input class="calc-input" id="qIn1" type="number" step="any" placeholder="?"></div>
+        <div class="calc-row"><strong>Step 2:</strong> <code>2ab cos(${q.theta}°) = 2(${q.a})(${q.b})cos(${q.theta}°) =</code> <input class="calc-input" id="qIn2" type="number" step="any" placeholder="?"></div>
+        <div class="calc-row"><strong>Step 3:</strong> <code>${sym}² = (Step 1) − (Step 2) =</code> <input class="calc-input" id="qIn3" type="number" step="any" placeholder="?"></div>
+        <div class="calc-row"><strong>Step 4:</strong> <code>${sym} = √(${sym}²) =</code> <input class="calc-input" id="qIn4" type="number" step="any" placeholder="?"> <strong>${q.unit}</strong></div>
+        <div class="btns"><button class="btn green" id="s4CheckBtn" type="button">Check All Steps</button></div>
+        <div class="feedback" id="s4Fb"></div>`;
+    } else if (q.level === 2) {
+      html += `
+        <div class="calc-row"><strong>Reminder:</strong> <code>R² = A² + B² − 2AB cos(θ)</code></div>
+        <div class="calc-row"><strong>Step 1:</strong> Interior angle <code>θ = 180° − ${q.phi}° =</code> <input class="calc-input" id="qInTheta" type="number" step="any" placeholder="?"> <strong>°</strong></div>
+        <div class="calc-row"><strong>Step 2:</strong> Resultant <code>R =</code> <input class="calc-input" id="qInR" type="number" step="any" placeholder="?"> <strong>${q.unit}</strong></div>
+        <div class="btns"><button class="btn green" id="s4CheckBtn" type="button">Check Answer</button></div>
+        <div class="feedback" id="s4Fb"></div>`;
+    } else {
+      html += `
+        <div class="calc-row"><strong>Your Final Answer:</strong> <code>R =</code> <input class="calc-input" id="qInR" type="number" step="any" placeholder="?"> <strong>${q.unit}</strong></div>
+        <div class="btns">
+          <button class="btn green" id="s4CheckBtn" type="button">Check My Answer</button>
+          <button class="btn ghost sm" id="s4PeekBtn" type="button">Show Vector Diagram</button>
+        </div>
+        <div class="feedback" id="s4Fb"></div>`;
+    }
+    box.innerHTML = html;
+
+    if (document.getElementById("s4PeekBtn")) {
+      document.getElementById("s4PeekBtn").addEventListener("click", () => { s4.showVisualForSolo = true; drawS4(); });
+    }
+    document.getElementById("s4CheckBtn").addEventListener("click", () => {
+      const fb = document.getElementById("s4Fb");
+      let allOk = false;
+      if (q.level === 1) {
+        const checks = [
+          { el: document.getElementById("qIn1"), target: st.sumSq, tol: 0.2 },
+          { el: document.getElementById("qIn2"), target: st.twoAbCos, tol: 0.35 },
+          { el: document.getElementById("qIn3"), target: st.cSq, tol: 0.45 },
+          { el: document.getElementById("qIn4"), target: st.c, tol: 0.1 }
+        ];
+        allOk = true;
+        checks.forEach(c => {
+          const ok = closeEnough(parseFloat(c.el.value), c.target, c.tol);
+          c.el.className = "calc-input " + (ok ? "ok" : "bad");
+          if (!ok) allOk = false;
+        });
+        fb.textContent = allOk ? `✓ Excellent! Answer = ${st.c.toFixed(2)} ${q.unit}.` : "Check the red box(es) — remember DEG mode and watch the sign of cos(θ)!";
+      } else if (q.level === 2) {
+        const elT = document.getElementById("qInTheta"), elR = document.getElementById("qInR");
+        const okT = closeEnough(parseFloat(elT.value), q.theta, 0.5);
+        const okR = closeEnough(parseFloat(elR.value), st.c, 0.12);
+        elT.className = "calc-input " + (okT ? "ok" : "bad");
+        elR.className = "calc-input " + (okR ? "ok" : "bad");
+        allOk = okT && okR;
+        fb.textContent = allOk ? `✓ Great work! θ = ${q.theta}° and R = ${st.c.toFixed(2)} ${q.unit}.` : (!okT ? "Check Step 1: θ = 180° − φ." : "θ is right! Double-check your Cosine Rule calculation for R.");
+      } else {
+        const elR = document.getElementById("qInR");
+        const okR = closeEnough(parseFloat(elR.value), st.c, q.a > 100 ? 3.5 : 0.15);
+        elR.className = "calc-input " + (okR ? "ok" : "bad");
+        allOk = okR;
+        fb.textContent = allOk ? `✓ Mastered! R = ${st.c.toFixed(2)} ${q.unit}.` : "Not quite — try 'Show Vector Diagram' or 'Show Step Hint' to check θ.";
+      }
+      fb.className = "feedback " + (allOk ? "ok" : "bad");
+      if (allOk) {
+        s4.solved.add(s4.qIdx);
+        const segBtn = document.querySelector(`#s4LevelSeg button[data-q="${s4.qIdx}"]`);
+        if (segBtn) segBtn.classList.add("q-done");
+        document.getElementById("s4ScoreOut").textContent = `${s4.solved.size} / 10`;
+        const soloCount = [6,7,8,9].filter(i => s4.solved.has(i)).length;
+        if (s4.solved.size >= 5 && soloCount >= 2) {
+          reveal("clueS4Done", `${s4.solved.size} / 10 Solved ✓`);
+          markDone("s4");
+        }
+        drawS4();
+      }
+    });
+    drawS4();
+  }
+
+  document.getElementById("s4LevelSeg").querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("s4LevelSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", "false"));
+      btn.setAttribute("aria-checked", "true");
+      s4.qIdx = Number(btn.dataset.q); renderS4Question();
+    });
+  });
+  document.getElementById("s4HintBtn").addEventListener("click", () => { document.getElementById("s4ExtraHint").textContent = "Hint: " + s4Questions[s4.qIdx].hint; });
+  document.getElementById("s4NextQBtn").addEventListener("click", () => {
+    s4.qIdx = (s4.qIdx + 1) % s4Questions.length;
+    document.getElementById("s4LevelSeg").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-checked", i === s4.qIdx ? "true" : "false"));
+    renderS4Question();
+  });
+
+  /* =========================================================================
+     STATION 5: COMPARE SCALE DRAWING VS COSINE RULE
+  ========================================================================= */
+  const c5 = document.getElementById("c5");
+  const ctx5 = c5.getContext("2d");
+  const S5_SCALE = 28;
+  const s5 = { lenA: 6, lenB: 4, phi: 60, prot: { visible: true, x: 350, y: 318, r: 118, rotDeg: 0 } };
+
+  function drawS5() {
+    drawGrid(ctx5, c5.width, c5.height, S5_SCALE);
+    const theta = 180 - s5.phi;
+    const ax = 178, ay = 318;
+    const ha = { x: ax + s5.lenA * S5_SCALE, y: ay };
+    const hb = { x: ha.x + s5.lenB * S5_SCALE * Math.cos(s5.phi * DEG), y: ha.y - s5.lenB * S5_SCALE * Math.sin(s5.phi * DEG) };
+    const centroid = { x: (ax + ha.x + hb.x) / 3, y: (ay + ha.y + hb.y) / 3 };
+    s5.prot.x = ha.x; s5.prot.y = ha.y;
+
+    drawProtractor(ctx5, s5.prot);
+
+    ctx5.save();
+    ctx5.strokeStyle = css("--muted"); ctx5.setLineDash([5, 4]); ctx5.lineWidth = 1.4;
+    ctx5.beginPath(); ctx5.moveTo(ha.x, ha.y); ctx5.lineTo(ha.x + 125, ha.y); ctx5.stroke();
+    ctx5.restore();
+
+    const rDraw = Math.hypot(hb.x - ax, hb.y - ay) / S5_SCALE;
+    const rCos = Math.sqrt(Math.max(0, s5.lenA ** 2 + s5.lenB ** 2 - 2 * s5.lenA * s5.lenB * Math.cos(theta * DEG)));
+
+    drawArrow(ctx5, ax, ay, ha.x, ha.y, css("--blue"), 4, { label: `A = ${s5.lenA.toFixed(1)} N`, awayFrom: centroid, offset: 28 });
+    drawArrow(ctx5, ha.x, ha.y, hb.x, hb.y, css("--amber"), 4, { label: `B = ${s5.lenB.toFixed(1)} N`, awayFrom: centroid, offset: 28 });
+    drawArrow(ctx5, ax, ay, hb.x, hb.y, css("--green"), 4.2, { label: `R = ${rDraw.toFixed(2)} N`, doubleHead: true, awayFrom: centroid, offset: 28 });
+
+    if (theta > 4 && theta < 176) {
+      ctx5.beginPath(); ctx5.arc(ha.x, ha.y, 30, -Math.PI, -(Math.PI - theta * DEG), false);
+      ctx5.strokeStyle = css("--brand"); ctx5.lineWidth = 2.4; ctx5.stroke();
+      const midInt = -(Math.PI - (theta / 2) * DEG);
+      drawPillLabel(ctx5, ha.x + Math.cos(midInt) * 52, ha.y + Math.sin(midInt) * 52, `θ = ${theta}°`, css("--brand"));
+    }
+
+    document.getElementById("s5LenAOut").textContent = `${s5.lenA.toFixed(1)} N`;
+    document.getElementById("s5LenBOut").textContent = `${s5.lenB.toFixed(1)} N`;
+    document.getElementById("s5PhiOut").textContent = `${s5.phi}°`;
+    document.getElementById("s5OutPhi").textContent = `${s5.phi}°`;
+    document.getElementById("s5OutTheta").textContent = `${theta}°`;
+    document.getElementById("s5OutDraw").textContent = `${rDraw.toFixed(2)} N`;
+    document.getElementById("s5OutCos").textContent = `${rCos.toFixed(2)} N`;
+
+    const sumSq = s5.lenA ** 2 + s5.lenB ** 2;
+    const term = 2 * s5.lenA * s5.lenB * Math.cos(theta * DEG);
+    const rSq = sumSq - term;
+    document.getElementById("s5LiveCalc").innerHTML = `
+      <div><strong>θ</strong> = 180° − ${s5.phi}° = <strong>${theta}°</strong></div>
+      <div><strong>R²</strong> = ${s5.lenA}² + ${s5.lenB}² − 2(${s5.lenA})(${s5.lenB})cos(${theta}°)</div>
+      <div><strong>R²</strong> = ${sumSq.toFixed(2)} − (${term.toFixed(2)}) = <strong>${rSq.toFixed(2)}</strong></div>
+      <div style="color:var(--green); font-size:1.05rem;"><strong>R</strong> = √${rSq.toFixed(2)} = <strong>${rCos.toFixed(2)} N</strong></div>`;
+
+    if (s5.phi === 90) {
+      reveal("clueS5Cos90", "0"); reveal("clueS5Pyth", "Pythagoras' theorem (R² = A² + B²)"); markDone("s5");
+    }
+  }
+
+  ["s5LenA", "s5LenB", "s5Phi"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      s5.lenA = Number(document.getElementById("s5LenA").value);
+      s5.lenB = Number(document.getElementById("s5LenB").value);
+      s5.phi = Number(document.getElementById("s5Phi").value);
+      drawS5();
+    });
+  });
+  document.getElementById("s5ProtBtn").addEventListener("click", () => { s5.prot.visible = !s5.prot.visible; drawS5(); });
+  document.getElementById("s5Preset1").addEventListener("click", () => { s5.lenA = 6; s5.lenB = 4; s5.phi = 60; syncS5(); });
+  document.getElementById("s5Preset2").addEventListener("click", () => { s5.lenA = 7; s5.lenB = 5; s5.phi = 90; syncS5(); });
+  document.getElementById("s5Preset3").addEventListener("click", () => { s5.lenA = 8; s5.lenB = 5; s5.phi = 120; syncS5(); });
+  function syncS5() {
+    document.getElementById("s5LenA").value = s5.lenA;
+    document.getElementById("s5LenB").value = s5.lenB;
+    document.getElementById("s5Phi").value = s5.phi;
+    drawS5();
+  }
+
+  function redrawAll() {
+    s1SyncInputs(); drawS1();
+    s2UpdateUI(); drawS2();
+    s3RenderUI(); drawS3();
+    drawS4();
+    drawS5();
+  }
+
+  s2ResetConstruction();
+  renderS4Question();
+  redrawAll();
+  switchTab(0);
+})();
+</script>
+</body>
+</html>
