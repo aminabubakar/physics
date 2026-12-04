@@ -289,32 +289,42 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:3px soli
 
     <div class="side">
       <div class="card" id="s1CtrlMicro">
-        <h3>Try Changing Particle Count N</h3>
-        <p class="subtitle">Start with N = 2 and N = 4 (just like your slides!), then try N = 12 to see why gas never un-expands.</p>
+        <h3>What is a Microstate (Ω)? <span class="badge purple">Read First</span></h3>
+        <div style="font-size:.88rem; line-height:1.55; background:var(--soft); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+          A <strong>microstate</strong> is one exact snapshot showing <strong>which chamber each individual colored particle is in</strong> (Red-left / Blue-right is different from Blue-left / Red-right!).<br><br>
+          <strong>• Partition CLOSED (Ω₁ = 1<sup>N</sup> = 1):</strong> Each particle has only <strong>1 choice</strong> (Chamber 1) → 1 × 1 × … = <strong>1</strong> arrangement.<br>
+          <strong>• Partition REMOVED (Ω₂ = 2<sup>N</sup>):</strong> Each particle now has <strong>2 choices</strong> (Left or Right)!<br>
+          &nbsp;&nbsp;– <strong>N = 2:</strong> 2 × 2 = <strong>2² = 4</strong> microstates<br>
+          &nbsp;&nbsp;– <strong>N = 4:</strong> 2 × 2 × 2 × 2 = <strong>2⁴ = 16</strong> microstates<br>
+          &nbsp;&nbsp;– <strong>N particles:</strong> 2 × 2 × … (N times) = <strong>2<sup>N</sup></strong> microstates.<br><br>
+          <strong>How to use this station:</strong> Click <strong>N = 2</strong>, then <strong>Remove Partition</strong>, then <strong>Inspect All 2<sup>N</sup> Arrangements</strong> to see every microstate drawn out. Repeat for <strong>N = 4</strong> and <strong>N = 10</strong>, then switch to <strong>Part B</strong>.
+        </div>
         <div class="row">
           <label for="s1SliderN">Number of Particles (N)</label>
           <div class="num-wrap"><span id="s1LblN">4</span></div>
           <input type="range" id="s1SliderN" min="2" max="16" step="1" value="4">
         </div>
         <div class="btns" style="margin-top:4px;">
-          <button class="btn ghost sm" data-n="2" type="button">Slide Example: N = 2</button>
-          <button class="btn ghost sm" data-n="4" type="button">Slide Example: N = 4</button>
-          <button class="btn ghost sm" data-n="12" type="button">Many Particles: N = 12</button>
+          <button class="btn ghost sm" data-n="2" type="button">N = 2 (Ω=4)</button>
+          <button class="btn ghost sm" data-n="4" type="button">N = 4 (Ω=16)</button>
+          <button class="btn ghost sm" data-n="10" type="button">N = 10 (Ω=1024)</button>
+          <button class="btn ghost sm" data-n="12" type="button">N = 12</button>
         </div>
         <div class="formula-banner">ΔS = k<sub>B</sub> ln(Ω₂ / Ω₁) = N k<sub>B</sub> ln(2V / V)</div>
       </div>
 
       <div class="card" id="s1CtrlThermal" hidden>
-        <h3>Thermal Transfer Controls</h3>
+        <h3>Thermal Transfer Controls (Part B)</h3>
+        <p class="subtitle" style="margin-bottom:8px;"><strong>Instructions:</strong> Set T<sub>H</sub> = 600 K, T<sub>C</sub> = 300 K, and ΔQ = 600 J (or click Reset Reservoirs), then send a heat pulse and compare ΔS<sub>H</sub> and ΔS<sub>C</sub>.</p>
         <div class="row brand">
           <label for="s1TH">Hot Body T<sub>H</sub></label>
           <div class="num-wrap"><span id="s1LblTH">600</span> K</div>
-          <input type="range" id="s1TH" min="300" max="1000" step="20" value="600">
+          <input type="range" id="s1TH" min="300" max="1000" step="10" value="600">
         </div>
         <div class="row">
           <label for="s1TC">Cold Body T<sub>C</sub></label>
           <div class="num-wrap"><span id="s1LblTC">300</span> K</div>
-          <input type="range" id="s1TC" min="150" max="800" step="20" value="300">
+          <input type="range" id="s1TC" min="150" max="800" step="10" value="300">
         </div>
         <div class="row amber">
           <label for="s1DQ">Heat Transferred ΔQ</label>
@@ -607,12 +617,12 @@ button:focus-visible, input:focus-visible, select:focus-visible{outline:3px soli
         <div class="row brand">
           <label for="s5TH">Hot Reservoir T<sub>H</sub></label>
           <div class="num-wrap"><span id="s5LblTH">500</span> K</div>
-          <input type="range" id="s5TH" min="400" max="1200" step="20" value="500">
+          <input type="range" id="s5TH" min="400" max="1200" step="10" value="500">
         </div>
         <div class="row">
           <label for="s5TC">Cold Reservoir T<sub>C</sub></label>
           <div class="num-wrap"><span id="s5LblTC">300</span> K</div>
-          <input type="range" id="s5TC" min="150" max="600" step="20" value="300">
+          <input type="range" id="s5TC" min="150" max="600" step="10" value="300">
         </div>
         <h3 style="margin-top:8px;">4-Step Proof of η<sub>C</sub> (Click each step!)</h3>
         <div class="step-list" id="s5ProofList">
