@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B.4 Thermodynamics (Objectives 5–10) — Interactive Physics Lab | IB DP HL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#EDF2F6; --panel:#FFFFFF; --ink:#12263A; --muted:#4F677D; --line:#D3DEE7; --soft:#F4F8FB;
+  --brand:#C83219; --brand-soft:#FDF3F1; --blue:#2563EB; --amber:#D97706; --green:#059669; --red:#DC2626; --purple:#7C3AED; --teal:#0D9488;
+  --btn:#12263A; --btntext:#FFFFFF; --focus:#2563EB;
+  --shadow:0 2px 10px rgba(18,38,58,.06);
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1A26; --panel:#15273A; --ink:#E8F0F7; --muted:#9DB2C5; --line:#2A4058; --soft:#1B3147;
+  --brand:#F06A52; --brand-soft:#2B1918; --blue:#60A5FA; --amber:#FBBF24; --green:#34D399; --red:#F87171; --purple:#A78BFA; --teal:#2DD4BF;
+  --btn:#E8F0F7; --btntext:#0E1A26; --focus:#60A5FA;
+  --shadow:0 4px 16px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.app{max-width:1180px; margin:0 auto; padding:16px 16px 48px;}
+
+.topbar{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px;
+  box-shadow:var(--shadow); margin-bottom:14px;
+}
+.brand-wrap{display:flex; align-items:center; gap:12px;}
+.crest{
+  width:44px; height:44px; border-radius:10px; background:var(--brand); color:#fff;
+  display:grid; place-items:center; font-weight:700; font-size:1.12rem; flex-shrink:0;
+}
+.title-block h1{font-size:1.38rem; margin:0; line-height:1.2;}
+.title-block p{margin:2px 0 0; color:var(--muted); font-size:.9rem;}
+.top-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.progress-pill{
+  display:flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px;
+  background:var(--soft); border:1px solid var(--line); font-size:.9rem; font-weight:700;
+}
+.progress-bar-mini{width:76px; height:8px; background:var(--line); border-radius:999px; overflow:hidden;}
+.progress-bar-mini > div{height:100%; background:var(--green); width:0%; transition:width .35s ease;}
+
+.tabs{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+.tab{
+  font:inherit; font-size:.91rem; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:999px; padding:7px 13px; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  transition:all .15s ease;
+}
+.tab:hover{border-color:var(--blue);}
+.tab[aria-selected="true"]{background:var(--btn); color:var(--btntext); border-color:var(--btn); font-weight:700;}
+.tab .dot{
+  width:19px; height:19px; border-radius:50%; background:var(--soft); color:var(--muted);
+  font-size:.78rem; display:grid; place-items:center; font-weight:700;
+}
+.tab[aria-selected="true"] .dot{background:rgba(255,255,255,.22); color:inherit;}
+.tab.done .dot{background:var(--green); color:#fff;}
+
+.panel{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr); gap:14px; align-items:start;}
+.panel[hidden]{display:none;}
+@media (max-width:880px){.panel{grid-template-columns:1fr;}}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
+  box-shadow:var(--shadow);
+}
+.side{display:grid; gap:14px;}
+h2{font-size:1.15rem; margin:0 0 8px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+h3{font-size:1rem; margin:0 0 8px;}
+.subtitle{color:var(--muted); font-size:.92rem; margin:0 0 12px;}
+
+.canvaswrap{
+  width:100%; border-radius:10px; overflow:hidden; border:1.5px solid var(--line);
+  background:var(--soft); position:relative; touch-action:none; user-select:none;
+}
+canvas{display:block; width:100%; height:auto;}
+
+.btn{
+  font:inherit; font-weight:700; font-size:.88rem; border-radius:9px; padding:8px 13px;
+  border:1.5px solid var(--btn); background:var(--btn); color:var(--btntext); cursor:pointer;
+  transition:transform .08s ease, opacity .15s ease;
+}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+.btn.brand{background:var(--brand); border-color:var(--brand); color:#fff;}
+.btn.green{background:var(--green); border-color:var(--green); color:#fff;}
+.btn.amber{background:var(--amber); border-color:var(--amber); color:#fff;}
+.btn.purple{background:var(--purple); border-color:var(--purple); color:#fff;}
+.btn.ghost{background:transparent; color:var(--ink); border-color:var(--line);}
+.btn.ghost:hover{border-color:var(--ink);}
+.btn.sm{padding:6px 10px; font-size:.82rem;}
+.btn[disabled]{opacity:.45; cursor:not-allowed;}
+.btns{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px;}
+
+.seg{display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 12px;}
+.seg button{
+  font:inherit; font-size:.84rem; border:1.5px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:8px; padding:5px 10px; cursor:pointer;
+}
+.seg button[aria-checked="true"]{border-color:var(--blue); background:rgba(37,99,235,.12); color:var(--blue); font-weight:700;}
+.seg button.q-done{border-color:var(--green);}
+.seg button.q-done::after{content:" ✓"; color:var(--green); font-weight:700;}
+
+.row{display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 10px; margin-bottom:10px;}
+.row label{color:var(--muted); font-size:.89rem; font-weight:700;}
+.row .num-wrap{display:flex; align-items:center; gap:5px; font-weight:700; font-size:.9rem;}
+.row input[type="range"]{grid-column:1 / -1; width:100%; accent-color:var(--blue); margin:2px 0 0;}
+.row.amber input[type="range"]{accent-color:var(--amber);}
+.row.brand input[type="range"]{accent-color:var(--brand);}
+.row.purple input[type="range"]{accent-color:var(--purple);}
+.row.green input[type="range"]{accent-color:var(--green);}
+
+.readouts{display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:9px; margin-top:12px;}
+.ro{border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--soft);}
+.ro .lbl{display:block; color:var(--muted); font-size:.78rem;}
+.ro .val{font-size:1.12rem; font-weight:700; line-height:1.25;}
+
+.status-bar{
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  padding:9px 12px; border-radius:10px; background:var(--soft); border:1.5px solid var(--line);
+  margin-bottom:10px; font-size:.91rem;
+}
+.status-bar.step-ok{border-color:var(--green); background:rgba(5,150,105,.1);}
+.status-bar.step-warn{border-color:var(--red); background:rgba(220,38,38,.09);}
+.status-bar.step-active{border-color:var(--blue); background:rgba(37,99,235,.09);}
+
+.badge{
+  display:inline-block; padding:2px 9px; border-radius:999px; font-size:.78rem; font-weight:700;
+  background:var(--soft); border:1px solid var(--line); color:var(--ink);
+}
+.badge.blue{background:rgba(37,99,235,.12); border-color:var(--blue); color:var(--blue);}
+.badge.amber{background:rgba(217,119,6,.14); border-color:var(--amber); color:var(--amber);}
+.badge.green{background:rgba(5,150,105,.14); border-color:var(--green); color:var(--green);}
+.badge.red{background:rgba(220,38,38,.12); border-color:var(--red); color:var(--red);}
+.badge.purple{background:rgba(124,58,237,.14); border-color:var(--purple); color:var(--purple);}
+
+.clue{
+  border-left:4px solid var(--brand); background:var(--brand-soft); border-radius:0 10px 10px 0;
+  padding:11px 13px; margin-top:12px; font-size:.92rem;
+}
+.clue strong.tag{color:var(--brand); display:block; font-size:.79rem; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px;}
+.blank{
+  display:inline-block; padding:1px 8px; border-radius:6px; font-weight:700;
+  background:var(--panel); border:1.5px dashed var(--brand); color:var(--brand);
+}
+.blank.revealed{border-style:solid; background:rgba(5,150,105,.12); border-color:var(--green); color:var(--green);}
+
+.formula-banner{
+  text-align:center; padding:11px 14px; border-radius:10px; margin:10px 0;
+  background:linear-gradient(135deg, rgba(200,50,25,.08), rgba(37,99,235,.08));
+  border:1.5px solid var(--brand); font-size:1.12rem; font-weight:700;
+}
+
+.sign-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin:10px 0;}
+.sign-cell{border:1px solid var(--line); border-radius:9px; padding:7px 4px; text-align:center; background:var(--soft);}
+.sign-cell .s-name{font-size:.78rem; color:var(--muted); display:block;}
+.sign-cell .s-val{font-size:1.05rem; font-weight:700;}
+.s-pos{color:var(--green);} .s-neg{color:var(--red);} .s-zero{color:var(--muted);}
+
+.scaffold-box{
+  border:1.5px solid var(--line); border-radius:12px; padding:13px; background:var(--soft); margin-top:10px;
+}
+.calc-row{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; font-size:.94rem;}
+.calc-input{
+  width:105px; padding:5px 8px; border-radius:8px; border:1.5px solid var(--line);
+  background:var(--panel); color:var(--ink); font:inherit; font-weight:700; text-align:center;
+}
+.calc-input.ok{border-color:var(--green); background:rgba(5,150,105,.12); color:var(--green);}
+.calc-input.bad{border-color:var(--red); background:rgba(220,38,38,.08);}
+.feedback{min-height:1.4em; font-weight:700; margin-top:8px; font-size:.93rem;}
+.feedback.ok{color:var(--green);} .feedback.bad{color:var(--red);}
+
+.footer-nav{
+  display:flex; justify-content:space-between; align-items:center; margin-top:18px;
+  padding-top:14px; border-top:1px solid var(--line);
+}
+button:focus-visible, input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="crest" aria-hidden="true">B.4</div>
+      <div class="title-block">
+        <h1>IB DP Physics HL — B.4 Thermodynamics Interactive Lab</h1>
+        <p>International School of Nanshan Shenzhen &bull; Objectives 5–10: Entropy, Thermodynamic Processes, Adiabatic Gases, Heat Engines &amp; the Carnot Cycle</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="progress-pill" title="Stations completed">
+        <span id="progText">0 / 6 Stations</span>
+        <div class="progress-bar-mini"><div id="progBar"></div></div>
+      </div>
+      <button class="btn ghost sm" id="themeBtn" type="button">Dark Mode</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Lab Stations">
+    <button class="tab" role="tab" aria-selected="true" data-tab="s1"><span class="dot">1</span> Entropy &amp; Microstates</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s2"><span class="dot">2</span> 4 Thermo Processes</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s3"><span class="dot">3</span> Monatomic Adiabatic</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s4"><span class="dot">4</span> Heat Engine Cycles</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s5"><span class="dot">5</span> Carnot Cycle (pV &amp; TS)</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="s6"><span class="dot">6</span> IB Practice (10 Qs)</button>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 1: ENTROPY & MICROSTATES (OBJECTIVE 5) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s1" role="tabpanel">
+    <div class="card">
+      <h2>Station 1: Entropy, Microstates &amp; Thermal Transfer <span class="badge blue">Obj 5</span></h2>
+      <p class="subtitle">Explore why gases spontaneously expand into an empty chamber (Ω = 2<sup>N</sup>) and why thermal energy flowing from hot to cold always increases total entropy (ΔS = ΔQ / T).</p>
+      <div class="seg" id="s1ModeSeg">
+        <button type="button" data-m="micro" aria-checked="true">Mode A: Two-Chamber Microstates (S = kB ln Ω)</button>
+        <button type="button" data-m="thermal" aria-checked="false">Mode B: Thermal Entropy (ΔS = ΔQ / T)</button>
+      </div>
+      <div class="canvaswrap">
+        <canvas id="c1" width="700" height="420"></canvas>
+      </div>
+      <div class="btns" id="s1MicroBtns">
+        <button class="btn brand sm" id="s1PartitionBtn" type="button">Remove Partition (Expand V → 2V)</button>
+        <button class="btn ghost sm" id="s1ResetMicro" type="button">Reset All to Chamber 1</button>
+        <button class="btn purple sm" id="s1ShowGridBtn" type="button">Show All 2ᴺ Microstates (N≤4)</button>
+      </div>
+      <div class="btns" id="s1ThermalBtns" hidden>
+        <button class="btn brand sm" id="s1PulseHeat" type="button">Transfer Heat Pulse ΔQ</button>
+        <button class="btn ghost sm" id="s1ResetThermal" type="button">Reset Reservoirs</button>
+      </div>
+      <div class="readouts" id="s1ReadoutsMicro">
+        <div class="ro"><span class="lbl">Particles (N)</span><span class="val" id="s1OutN">4</span></div>
+        <div class="ro"><span class="lbl">Initial Ω₁ (Chamber 1)</span><span class="val" id="s1OutO1">1</span></div>
+        <div class="ro"><span class="lbl">Expanded Ω₂ = 2ᴺ</span><span class="val" id="s1OutO2">16</span></div>
+        <div class="ro"><span class="lbl">ΔS = N kB ln 2</span><span class="val" id="s1OutDS" style="color:var(--green);">3.83 × 10⁻²³ J K⁻¹</span></div>
+      </div>
+      <div class="readouts" id="s1ReadoutsThermal" hidden>
+        <div class="ro"><span class="lbl" style="color:var(--red);">Hot Reservoir ΔS_H</span><span class="val" id="s1OutDSH">−1.00 J K⁻¹</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--blue);">Cold Reservoir ΔS_C</span><span class="val" id="s1OutDSC">+2.00 J K⁻¹</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--green);">Total ΔS_universe</span><span class="val" id="s1OutDSTot">+1.00 J K⁻¹</span></div>
+        <div class="ro"><span class="lbl">2nd Law Verdict</span><span class="val" id="s1OutVerdict" style="color:var(--green);">Allowed (ΔS &gt; 0)</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card" id="s1CtrlMicro">
+        <h3>Chamber Controls</h3>
+        <div class="row">
+          <label for="s1SliderN">Number of Distinguishable Particles (N)</label>
+          <div class="num-wrap"><span id="s1LblN">4</span></div>
+          <input type="range" id="s1SliderN" min="2" max="20" step="1" value="4">
+        </div>
+        <div class="btns" style="margin-top:4px;">
+          <button class="btn ghost sm" data-n="2" type="button">N = 2 (Ω=4)</button>
+          <button class="btn ghost sm" data-n="4" type="button">N = 4 (Ω=16)</button>
+          <button class="btn ghost sm" data-n="10" type="button">N = 10 (Ω=1024)</button>
+          <button class="btn ghost sm" data-n="20" type="button">N = 20 (Ω=1.05×10⁶)</button>
+        </div>
+        <div class="formula-banner">ΔS = k<sub>B</sub> ln(Ω₂ / Ω₁) = N k<sub>B</sub> ln(V₂ / V₁)</div>
+        <p class="subtitle" style="margin-bottom:0;">Watch the live bar chart on the right of the canvas: as <strong>N</strong> increases, the probability that all particles spontaneously return to Chamber 1 drops to <strong>1 / 2ᴺ</strong> — effectively zero for a real gas!</p>
+      </div>
+
+      <div class="card" id="s1CtrlThermal" hidden>
+        <h3>Thermal Transfer Controls</h3>
+        <div class="row brand">
+          <label for="s1TH">Hot Body Temperature T<sub>H</sub></label>
+          <div class="num-wrap"><span id="s1LblTH">600</span> K</div>
+          <input type="range" id="s1TH" min="300" max="1000" step="20" value="600">
+        </div>
+        <div class="row">
+          <label for="s1TC">Cold Body Temperature T<sub>C</sub></label>
+          <div class="num-wrap"><span id="s1LblTC">300</span> K</div>
+          <input type="range" id="s1TC" min="150" max="800" step="20" value="300">
+        </div>
+        <div class="row amber">
+          <label for="s1DQ">Heat Transferred ΔQ (Hot → Cold)</label>
+          <div class="num-wrap"><span id="s1LblDQ">600</span> J</div>
+          <input type="range" id="s1DQ" min="100" max="2000" step="100" value="600">
+        </div>
+        <div class="formula-banner">ΔS = ΔQ / T &nbsp;&nbsp;(T in Kelvin!)</div>
+      </div>
+
+      <div class="card">
+        <h3>Worksheet 01 Clue</h3>
+        <div class="clue" style="margin-top:0;">
+          <strong class="tag">Unlock by removing partition &amp; testing Mode B</strong>
+          Doubling volume from V to 2V changes Ω from 1 to <span class="blank" id="clueS1a">____</span>.<br>
+          For heat flowing from hot (T<sub>H</sub>) to cold (T<sub>C</sub>), |ΔS<sub>C</sub>| is <span class="blank" id="clueS1b">________</span> than |ΔS<sub>H</sub>|, so ΔS<sub>universe</sub> &gt; 0.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 2: FOUR THERMODYNAMIC PROCESSES (OBJECTIVE 6) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s2" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 2: Isovolumetric, Isobaric, Isothermal &amp; Adiabatic <span class="badge blue">Obj 6</span></h2>
+      <p class="subtitle">Watch the <strong>piston, particle speed (temperature), heat flow Q, and p–V curve</strong> respond together. Compare how all four processes branch out from the same initial state!</p>
+      <div class="seg" id="s2ProcSeg">
+        <button type="button" data-p="isobaric" aria-checked="true">Isobaric (Δp = 0)</button>
+        <button type="button" data-p="isovolumetric" aria-checked="false">Isovolumetric (ΔV = 0)</button>
+        <button type="button" data-p="isothermal" aria-checked="false">Isothermal (ΔT = 0)</button>
+        <button type="button" data-p="adiabatic" aria-checked="false">Adiabatic (Q = 0)</button>
+      </div>
+      <div class="canvaswrap">
+        <canvas id="c2" width="700" height="420"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn primary sm" id="s2AnimFwd" type="button">▶ Animate Forward</button>
+        <button class="btn amber sm" id="s2AnimRev" type="button">◀ Animate Reverse</button>
+        <button class="btn purple sm" id="s2CompareBtn" type="button">Overlay All 4 Curves</button>
+        <button class="btn ghost sm" id="s2Reset" type="button">Reset to State A</button>
+      </div>
+      <div class="sign-grid">
+        <div class="sign-cell"><span class="s-name">Heat Q</span><span class="s-val" id="s2SignQ">0</span></div>
+        <div class="sign-cell"><span class="s-name">Work W</span><span class="s-val" id="s2SignW">0</span></div>
+        <div class="sign-cell"><span class="s-name">ΔU</span><span class="s-val" id="s2SignU">0</span></div>
+        <div class="sign-cell"><span class="s-name">ΔT</span><span class="s-val" id="s2SignT">0</span></div>
+        <div class="sign-cell"><span class="s-name">Entropy ΔS</span><span class="s-val" id="s2SignS">0</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Drive the Process (1.0 mol Monatomic Ideal Gas)</h3>
+        <div class="row">
+          <label for="s2Prog" id="s2ProgLbl">Expansion / Compression Progress</label>
+          <div class="num-wrap"><span id="s2ProgVal">0%</span></div>
+          <input type="range" id="s2Prog" min="-100" max="100" step="2" value="50">
+        </div>
+        <div class="formula-banner" id="s2LawBox">Isobaric: Q = ΔU + pΔV</div>
+        <div class="readouts">
+          <div class="ro"><span class="lbl">Pressure p</span><span class="val" id="s2OutP">200 kPa</span></div>
+          <div class="ro"><span class="lbl">Volume V</span><span class="val" id="s2OutV">15.0 L</span></div>
+          <div class="ro"><span class="lbl">Temperature T</span><span class="val" id="s2OutT">361 K</span></div>
+          <div class="ro"><span class="lbl">Work Done W</span><span class="val" id="s2OutW">+1.00 kJ</span></div>
+          <div class="ro"><span class="lbl">Change ΔU</span><span class="val" id="s2OutU">+1.50 kJ</span></div>
+          <div class="ro"><span class="lbl">Heat Q</span><span class="val" id="s2OutQ">+2.50 kJ</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Processes Explored (<span id="s2DoneCount">1 / 4</span>)</h3>
+        <p class="subtitle" style="margin-bottom:8px;">Test all four processes to unlock Station 2 and reveal the Worksheet 02 summary.</p>
+        <div class="clue" style="margin-top:0;">
+          <strong class="tag">Worksheet 02 Clue</strong>
+          Isovolumetric: W = <span class="blank" id="clueS2a">___</span> &nbsp;|&nbsp; Isothermal: ΔU = <span class="blank" id="clueS2b">___</span><br>
+          Adiabatic: Q = <span class="blank" id="clueS2c">___</span> and ΔS = <span class="blank" id="clueS2d">___</span> (reversible).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 3: MONATOMIC ADIABATIC PROCESSES (OBJECTIVE 7) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s3" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 3: Adiabatic Processes for Monatomic Gases <span class="badge blue">Obj 7</span></h2>
+      <p class="subtitle">Compare an <strong>adiabatic</strong> curve (pV<sup>5/3</sup> = const) directly against an <strong>isothermal</strong> curve (pV = const) from the same State 1. Why is the adiabat always steeper?</p>
+      <div class="canvaswrap">
+        <canvas id="c3" width="700" height="420"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn primary sm" id="s3Pre1" type="button">Syllabus Preset 1: Expansion (750 kPa, 1.8 L → 4.2 L)</button>
+        <button class="btn amber sm" id="s3Pre2" type="button">Syllabus Preset 2: Compression (590 K, 3.1 L → 2.1 L)</button>
+        <button class="btn ghost sm" id="s3Pre3" type="button">Double Volume (V → 2V)</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl" style="color:var(--brand);">Adiabatic p₂</span><span class="val" id="s3OutP2">183 kPa</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--blue);">Isothermal p₂ (ref)</span><span class="val" id="s3OutP2Iso">321 kPa</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--amber);">New Temp T₂</span><span class="val" id="s3OutT2">335 K</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--green);">Work W = −ΔU</span><span class="val" id="s3OutW">+0.88 kJ</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Initial State 1 &amp; Final Volume V₂</h3>
+        <div class="row">
+          <label for="s3P1">Initial Pressure p₁ (kPa)</label>
+          <div class="num-wrap"><span id="s3LblP1">750</span> kPa</div>
+          <input type="range" id="s3P1" min="200" max="900" step="10" value="750">
+        </div>
+        <div class="row">
+          <label for="s3V1">Initial Volume V₁ (×10⁻³ m³ = L)</label>
+          <div class="num-wrap"><span id="s3LblV1">1.8</span> L</div>
+          <input type="range" id="s3V1" min="1.0" max="4.5" step="0.1" value="1.8">
+        </div>
+        <div class="row amber">
+          <label for="s3T1">Initial Temperature T₁ (K)</label>
+          <div class="num-wrap"><span id="s3LblT1">590</span> K</div>
+          <input type="range" id="s3T1" min="250" max="900" step="10" value="590">
+        </div>
+        <div class="row brand">
+          <label for="s3V2">Final Volume V₂ (×10⁻³ m³ = L)</label>
+          <div class="num-wrap"><span id="s3LblV2">4.2</span> L</div>
+          <input type="range" id="s3V2" min="1.0" max="6.0" step="0.1" value="4.2">
+        </div>
+        <div class="formula-banner">p₁V₁<sup>5/3</sup> = p₂V₂<sup>5/3</sup> &nbsp;&nbsp;|&nbsp;&nbsp; T₁V₁<sup>2/3</sup> = T₂V₂<sup>2/3</sup></div>
+        <div class="status-bar step-ok" style="margin-bottom:0;">
+          <span id="s3InvariantMsg">Check: p₁V₁<sup>5/3</sup> = 2000 &nbsp;=&nbsp; p₂V₂<sup>5/3</sup> = 2000</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Worksheet 03 Clue</h3>
+        <div class="clue" style="margin-top:0;">
+          <strong class="tag">Test both Expansion &amp; Compression to unlock</strong>
+          Because Q = 0, expanding gas does work by losing <span class="blank" id="clueS3a">_____________</span>, so T drops.<br>
+          Therefore the adiabatic curve is always <span class="blank" id="clueS3b">________</span> than an isotherm.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 4: HEAT ENGINE CYCLES & EFFICIENCY (OBJECTIVES 8 & 9) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s4" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 4: Cyclic Processes, Enclosed Area &amp; Efficiency <span class="badge blue">Obj 8 &amp; 9</span></h2>
+      <p class="subtitle">A heat engine repeats a closed clockwise loop on a p–V diagram. Watch how <strong>Expansion Work (+W)</strong> minus <strong>Compression Work (−W)</strong> equals the <strong>enclosed loop area = ΔW<sub>out</sub></strong>.</p>
+      <div class="seg" id="s4CycleSeg">
+        <button type="button" data-c="rect" aria-checked="true">Cycle 1: Rectangular (Isobaric + Isovol.)</button>
+        <button type="button" data-c="tri" aria-checked="false">Cycle 2: Triangular (Graphical Area)</button>
+        <button type="button" data-c="abca" aria-checked="false">Cycle 3: IB 3-Step (Isoth. + Isovol. + Adiab.)</button>
+      </div>
+      <div class="canvaswrap">
+        <canvas id="c4" width="700" height="420"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn green sm" id="s4PlayBtn" type="button">▶ Play Engine Cycle</button>
+        <button class="btn ghost sm" id="s4StepBtn" type="button">Step Leg-by-Leg</button>
+        <button class="btn purple sm" id="s4GridBtn" type="button">Toggle Area Counting Grid</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl" style="color:var(--red);">Heat Input Q<sub>H</sub></span><span class="val" id="s4OutQH">12.0 kJ</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--blue);">Waste Heat Q<sub>C</sub></span><span class="val" id="s4OutQC">9.6 kJ</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--green);">Net Work ΔW<sub>out</sub></span><span class="val" id="s4OutW">2.40 kJ</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--purple);">Efficiency η</span><span class="val" id="s4OutEta">20.0%</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Engine Loop Parameters</h3>
+        <div class="row brand">
+          <label for="s4PH">High Pressure p<sub>high</sub> (kPa)</label>
+          <div class="num-wrap"><span id="s4LblPH">500</span> kPa</div>
+          <input type="range" id="s4PH" min="250" max="800" step="25" value="500">
+        </div>
+        <div class="row">
+          <label for="s4PL">Low Pressure p<sub>low</sub> (kPa)</label>
+          <div class="num-wrap"><span id="s4LblPL">200</span> kPa</div>
+          <input type="range" id="s4PL" min="100" max="400" step="25" value="200">
+        </div>
+        <div class="row green">
+          <label for="s4VMax">Max Volume V<sub>max</sub> (L, V<sub>min</sub> = 2.0 L)</label>
+          <div class="num-wrap"><span id="s4LblVMax">10.0</span> L</div>
+          <input type="range" id="s4VMax" min="4.0" max="12.0" step="1.0" value="10.0">
+        </div>
+        <div class="formula-banner">ΔW<sub>out</sub> = Q<sub>H</sub> − Q<sub>C</sub> &nbsp;|&nbsp; η = W<sub>out</sub> / Q<sub>H</sub> = 1 − Q<sub>C</sub> / Q<sub>H</sub></div>
+        <p class="subtitle" style="margin-bottom:0;" id="s4StageNote">Over one full closed cycle, the gas returns to its initial state so <strong>ΔU<sub>cycle</sub> = 0</strong>.</p>
+      </div>
+
+      <div class="card">
+        <h3>Worksheet 04 Clue</h3>
+        <div class="clue" style="margin-top:0;">
+          <strong class="tag">Inspect all 3 cycles to unlock Station 4</strong>
+          Net work in one cycle = <span class="blank" id="clueS4a">______________</span> on the p–V graph.<br>
+          In the IB 3-step cycle ABCA, entropy is greatest at point <span class="blank" id="clueS4b">___</span>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 5: THE CARNOT CYCLE (p-V & T-S SYNCHRONIZED) (OBJECTIVE 10) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s5" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 5: The Carnot Cycle — Synchronized p–V &amp; T–S Diagrams <span class="badge blue">Obj 10</span></h2>
+      <p class="subtitle">Watch the Carnot cycle trace a <strong>curved loop on p–V</strong> and a <strong>perfect rectangle on T–S</strong> at the exact same time. Adiabatic legs are vertical (ΔS = 0); isothermal legs are horizontal (ΔT = 0)!</p>
+      <div class="canvaswrap">
+        <canvas id="c5" width="700" height="420"></canvas>
+      </div>
+      <div class="btns">
+        <button class="btn green sm" id="s5PlayBtn" type="button">▶ Play Carnot Cycle</button>
+        <button class="btn ghost sm" data-st="0" type="button">1: A→B Isoth. Exp</button>
+        <button class="btn ghost sm" data-st="1" type="button">2: B→C Adiab. Exp</button>
+        <button class="btn ghost sm" data-st="2" type="button">3: C→D Isoth. Comp</button>
+        <button class="btn ghost sm" data-st="3" type="button">4: D→A Adiab. Comp</button>
+      </div>
+      <div class="readouts">
+        <div class="ro"><span class="lbl" style="color:var(--red);">Hot Reservoir T<sub>H</sub></span><span class="val" id="s5OutTH">600 K</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--blue);">Cold Reservoir T<sub>C</sub></span><span class="val" id="s5OutTC">300 K</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--purple);">Carnot Max η<sub>C</sub></span><span class="val" id="s5OutEtaC">50.0%</span></div>
+        <div class="ro"><span class="lbl" style="color:var(--green);">Net ΔS<sub>cycle</sub></span><span class="val" id="s5OutDS">0.00 J K⁻¹</span></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Reservoir Temperatures (Kelvin!)</h3>
+        <div class="row brand">
+          <label for="s5TH">Hot Reservoir T<sub>H</sub></label>
+          <div class="num-wrap"><span id="s5LblTH">600</span> K</div>
+          <input type="range" id="s5TH" min="400" max="1200" step="20" value="600">
+        </div>
+        <div class="row">
+          <label for="s5TC">Cold Reservoir T<sub>C</sub></label>
+          <div class="num-wrap"><span id="s5LblTC">300</span> K</div>
+          <input type="range" id="s5TC" min="150" max="600" step="20" value="300">
+        </div>
+        <div class="formula-banner">η<sub>C</sub> = 1 − T<sub>C</sub> / T<sub>H</sub></div>
+      </div>
+
+      <div class="card">
+        <h3>2nd Law "Impossible Engine" Tester</h3>
+        <p class="subtitle" style="margin-bottom:8px;">Test an engineer's claim against the Carnot limit for your chosen T<sub>H</sub> and T<sub>C</sub>!</p>
+        <div class="row amber">
+          <label for="s5QH">Claimed Heat Input Q<sub>H</sub></label>
+          <div class="num-wrap"><span id="s5LblQH">100</span> kJ</div>
+          <input type="range" id="s5QH" min="20" max="200" step="5" value="100">
+        </div>
+        <div class="row">
+          <label for="s5QC">Claimed Heat Exhaust Q<sub>C</sub></label>
+          <div class="num-wrap"><span id="s5LblQC">25</span> kJ</div>
+          <input type="range" id="s5QC" min="5" max="180" step="5" value="25">
+        </div>
+        <div class="btns" style="margin-top:2px; margin-bottom:8px;">
+          <button class="btn brand sm" id="s5SyllabusClaim" type="button">Load Syllabus Claim (500K/300K, 100kJ/25kJ)</button>
+        </div>
+        <div class="status-bar step-warn" id="s5ClaimBox" style="margin-bottom:0;">
+          <span id="s5ClaimText">Claimed η = 75.0% &gt; η<sub>C</sub> = 50.0% → IMPOSSIBLE! Violates 2nd Law.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Worksheet 05 Clue</h3>
+        <div class="clue" style="margin-top:0;">
+          <strong class="tag">Run cycle &amp; test an engine claim to unlock</strong>
+          On a T–S diagram, the Carnot cycle is a <span class="blank" id="clueS5a">__________</span>.<br>
+          Since ΔS<sub>cycle</sub> = 0, Q<sub>H</sub>/T<sub>H</sub> = <span class="blank" id="clueS5b">_______</span>, giving η<sub>C</sub> = 1 − T<sub>C</sub>/T<sub>H</sub>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STATION 6: GUIDED -> SOLO IB PRACTICE (10 QUESTIONS) -->
+  <!-- ===================================================================== -->
+  <section class="panel" id="s6" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Station 6: IB DP HL Practice — Fading Scaffolds (10 Questions) <span class="badge green">Obj 5–10</span></h2>
+      <p class="subtitle">Move from <strong>Level 1 (Full Scaffold)</strong> → <strong>Level 2 (Partial Scaffold)</strong> → <strong>Level 3 (IB Exam Solo)</strong>. Answers match your printable worksheet!</p>
+      <div class="seg" id="s6QSeg" role="radiogroup" aria-label="Practice Questions"></div>
+      <div class="canvaswrap">
+        <canvas id="c6" width="700" height="270"></canvas>
+      </div>
+      <div class="scaffold-box" id="s6QuestionBox"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>IB Data Booklet Reference (B.4)</h3>
+        <div style="font-size:.9rem; line-height:1.75; background:var(--soft); padding:11px 13px; border-radius:10px; border:1px solid var(--line);">
+          <strong>First Law:</strong> Q = ΔU + W, &nbsp; W = pΔV<br>
+          <strong>Ideal Gas ΔU:</strong> ΔU = (3/2) n R ΔT<br>
+          <strong>Entropy:</strong> ΔS = ΔQ / T, &nbsp; S = k<sub>B</sub> ln Ω<br>
+          <strong>Adiabatic (monatomic):</strong> pV<sup>5/3</sup> = const, &nbsp; TV<sup>2/3</sup> = const<br>
+          <strong>Efficiency:</strong> η = W<sub>out</sub>/Q<sub>H</sub> = 1 − Q<sub>C</sub>/Q<sub>H</sub><br>
+          <strong>Carnot:</strong> η<sub>C</sub> = 1 − T<sub>C</sub>/T<sub>H</sub><br>
+          <strong>Constants:</strong> R = 8.31 J mol⁻¹ K⁻¹, &nbsp; k<sub>B</sub> = 1.38 × 10⁻²³ J K⁻¹
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Practice Progress</h3>
+        <div class="readouts" style="margin-top:4px;">
+          <div class="ro"><span class="lbl">Solved</span><span class="val" id="s6SolvedCount">0 / 10</span></div>
+          <div class="ro"><span class="lbl">Station Unlock</span><span class="val" id="s6UnlockLbl">Solve 5+</span></div>
+        </div>
+        <div class="clue">
+          <strong class="tag">IB Examiner Reminders</strong>
+          Always convert <strong>°C → K</strong> (add 273.15) before using η<sub>C</sub> = 1 − T<sub>C</sub>/T<sub>H</sub> or ΔS = ΔQ/T, and convert <strong>cm³ → m³</strong> (× 10⁻⁶) or <strong>L → m³</strong> (× 10⁻³)!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer-nav">
+    <button class="btn ghost" id="prevTabBtn" type="button">← Previous Station</button>
+    <span style="color:var(--muted); font-size:.88rem;" id="footHint">Station 1 of 6 · IB DP Physics HL B.4</span>
+    <button class="btn primary" id="nextTabBtn" type="button">Next Station →</button>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const kB = 1.38e-23;
+  const R = 8.31;
+
+  // Theme & Tabs
+  const root = document.documentElement;
+  const themeBtn = document.getElementById("themeBtn");
+  themeBtn.addEventListener("click", () => {
+    const dark = root.getAttribute("data-theme") === "dark";
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    themeBtn.textContent = dark ? "Dark Mode" : "Light Mode";
+    drawAll();
+  });
+
+  function col(name){ return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+  const tabs = [...document.querySelectorAll(".tab")];
+  const panels = [...document.querySelectorAll(".panel")];
+  const doneStations = new Set();
+  let activeIdx = 0;
+
+  function updateProgress(){
+    const n = doneStations.size;
+    document.getElementById("progText").textContent = `${n} / 6 Stations`;
+    document.getElementById("progBar").style.width = `${(n/6)*100}%`;
+    tabs.forEach((t,i) => t.classList.toggle("done", doneStations.has(i)));
+  }
+  function markDone(idx){
+    if(!doneStations.has(idx)){ doneStations.add(idx); updateProgress(); }
+  }
+  function reveal(id, text){
+    const el = document.getElementById(id);
+    if(el){ el.textContent = text; el.classList.add("revealed"); }
+  }
+
+  function showTab(idx){
+    activeIdx = Math.max(0, Math.min(tabs.length-1, idx));
+    tabs.forEach((t,i) => t.setAttribute("aria-selected", i===activeIdx ? "true" : "false"));
+    panels.forEach((p,i) => p.hidden = i!==activeIdx);
+    document.getElementById("prevTabBtn").disabled = activeIdx === 0;
+    document.getElementById("nextTabBtn").disabled = activeIdx === tabs.length-1;
+    document.getElementById("footHint").textContent = `Station ${activeIdx+1} of 6 · IB DP Physics HL B.4`;
+    drawAll();
+  }
+  tabs.forEach((t,i) => t.addEventListener("click", () => showTab(i)));
+  document.getElementById("prevTabBtn").addEventListener("click", () => showTab(activeIdx-1));
+  document.getElementById("nextTabBtn").addEventListener("click", () => showTab(activeIdx+1));
+
+  // =========================================================================
+  // STATION 1: ENTROPY & MICROSTATES
+  // =========================================================================
+  const c1 = document.getElementById("c1"), g1 = c1.getContext("2d");
+  let s1Mode = "micro";
+  let s1N = 4, s1Open = false, s1ShowGrid = false;
+  let s1DidExpand = false, s1DidThermal = false;
+  let s1Parts = [];
+  let s1PulseAnim = 0;
+  const pColors = ["#DC2626","#2563EB","#D97706","#7C3AED","#059669","#0D9488","#DB2777","#EA580C"];
+
+  function initS1Parts(){
+    s1Parts = [];
+    for(let i=0;i<s1N;i++){
+      const ang = Math.random()*Math.PI*2;
+      const spd = 1.6 + Math.random()*1.4;
+      s1Parts.push({
+        x: 55 + Math.random()*140,
+        y: 80 + Math.random()*250,
+        vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd,
+        color: pColors[i % pColors.length]
+      });
+    }
+    s1Open = false;
+    document.getElementById("s1PartitionBtn").textContent = "Remove Partition (Expand V → 2V)";
+    updateS1Readouts();
+  }
+
+  function comb(n,k){
+    if(k<0||k>n) return 0;
+    let res = 1;
+    for(let i=1;i<=k;i++) res = res*(n-k+i)/i;
+    return res;
+  }
+
+  function updateS1Readouts(){
+    document.getElementById("s1LblN").textContent = s1N;
+    document.getElementById("s1OutN").textContent = s1N;
+    document.getElementById("s1OutO1").textContent = "1";
+    const o2 = Math.pow(2, s1N);
+    document.getElementById("s1OutO2").textContent = o2 > 9999 ? o2.toExponential(2) : o2.toLocaleString();
+    const dS = s1N * kB * Math.LN2;
+    document.getElementById("s1OutDS").textContent = (dS*1e23).toFixed(2) + " × 10⁻²³ J K⁻¹";
+    document.getElementById("s1ShowGridBtn").disabled = s1N > 4;
+    if(s1N > 4) s1ShowGrid = false;
+
+    const TH = +document.getElementById("s1TH").value;
+    const TC = +document.getElementById("s1TC").value;
+    const dQ = +document.getElementById("s1DQ").value;
+    document.getElementById("s1LblTH").textContent = TH;
+    document.getElementById("s1LblTC").textContent = TC;
+    document.getElementById("s1LblDQ").textContent = dQ;
+    const dSH = -dQ / TH, dSC = dQ / TC, dST = dSH + dSC;
+    document.getElementById("s1OutDSH").textContent = dSH.toFixed(2) + " J K⁻¹";
+    document.getElementById("s1OutDSC").textContent = "+" + dSC.toFixed(2) + " J K⁻¹";
+    document.getElementById("s1OutDSTot").textContent = (dST >= 0 ? "+" : "") + dST.toFixed(2) + " J K⁻¹";
+    const vEl = document.getElementById("s1OutVerdict");
+    if(dST > 0.001){ vEl.textContent = "Allowed (ΔS > 0)"; vEl.style.color = "var(--green)"; }
+    else if(Math.abs(dST) <= 0.001){ vEl.textContent = "Reversible (ΔS = 0)"; vEl.style.color = "var(--amber)"; }
+    else { vEl.textContent = "Forbidden (ΔS < 0)"; vEl.style.color = "var(--red)"; }
+
+    if(s1DidExpand && s1DidThermal){
+      markDone(0);
+      reveal("clueS1a", "2ᴺ");
+      reveal("clueS1b", "greater");
+    }
+  }
+
+  document.querySelectorAll("#s1ModeSeg button").forEach(b => b.addEventListener("click", () => {
+    s1Mode = b.dataset.m;
+    document.querySelectorAll("#s1ModeSeg button").forEach(x => x.setAttribute("aria-checked", x===b ? "true":"false"));
+    const isM = s1Mode === "micro";
+    document.getElementById("s1MicroBtns").hidden = !isM;
+    document.getElementById("s1ThermalBtns").hidden = isM;
+    document.getElementById("s1ReadoutsMicro").hidden = !isM;
+    document.getElementById("s1ReadoutsThermal").hidden = isM;
+    document.getElementById("s1CtrlMicro").hidden = !isM;
+    document.getElementById("s1CtrlThermal").hidden = isM;
+    if(!isM){ s1DidThermal = true; updateS1Readouts(); }
+  }));
+
+  document.getElementById("s1SliderN").addEventListener("input", e => { s1N = +e.target.value; initS1Parts(); });
+  document.querySelectorAll("#s1CtrlMicro [data-n]").forEach(b => b.addEventListener("click", () => {
+    s1N = +b.dataset.n; document.getElementById("s1SliderN").value = s1N; initS1Parts();
+  }));
+  document.getElementById("s1PartitionBtn").addEventListener("click", () => {
+    s1Open = !s1Open;
+    if(s1Open){
+      s1DidExpand = true;
+      document.getElementById("s1PartitionBtn").textContent = "Close Partition";
+      updateS1Readouts();
+    } else {
+      document.getElementById("s1PartitionBtn").textContent = "Remove Partition (Expand V → 2V)";
+    }
+  });
+  document.getElementById("s1ResetMicro").addEventListener("click", initS1Parts);
+  document.getElementById("s1ShowGridBtn").addEventListener("click", () => {
+    s1ShowGrid = !s1ShowGrid;
+    document.getElementById("s1ShowGridBtn").textContent = s1ShowGrid ? "Back to Live Chamber" : "Show All 2ᴺ Microstates (N≤4)";
+  });
+  ["s1TH","s1TC","s1DQ"].forEach(id => document.getElementById(id).addEventListener("input", () => { s1DidThermal = true; updateS1Readouts(); }));
+  document.getElementById("s1PulseHeat").addEventListener("click", () => { s1PulseAnim = 1; s1DidThermal = true; updateS1Readouts(); });
+  document.getElementById("s1ResetThermal").addEventListener("click", () => {
+    document.getElementById("s1TH").value = 600; document.getElementById("s1TC").value = 300; document.getElementById("s1DQ").value = 600;
+    updateS1Readouts();
+  });
+
+  function drawS1(){
+    const W = c1.width, H = c1.height;
+    g1.clearRect(0,0,W,H);
+    g1.fillStyle = col("--soft"); g1.fillRect(0,0,W,H);
+    const ink = col("--ink"), muted = col("--muted"), line = col("--line"), blue = col("--blue"), brand = col("--brand"), green = col("--green"), red = col("--red");
+
+    if(s1Mode === "micro"){
+      if(s1ShowGrid && s1N <= 4){
+        const total = Math.pow(2, s1N);
+        g1.fillStyle = ink; g1.font = "700 15px Atkinson Hyperlegible, sans-serif";
+        g1.fillText(`All Ω₂ = 2^${s1N} = ${total} Distinguishable Microstates (Partition Removed)`, 22, 30);
+        const cols = s1N <= 2 ? 2 : 4, rows = total / cols;
+        const cw = (W - 60) / cols, ch = (H - 70) / rows;
+        for(let m=0; m<total; m++){
+          const r = Math.floor(m/cols), c = m % cols;
+          const x = 30 + c*cw + 6, y = 46 + r*ch + 4, bw = cw - 12, bh = ch - 10;
+          g1.fillStyle = col("--panel"); g1.strokeStyle = line; g1.lineWidth = 1.5;
+          g1.fillRect(x, y, bw, bh); g1.strokeRect(x, y, bw, bh);
+          g1.beginPath(); g1.setLineDash([4,3]); g1.moveTo(x+bw/2, y); g1.lineTo(x+bw/2, y+bh); g1.stroke(); g1.setLineDash([]);
+          let L=0, Rr=0;
+          for(let p=0;p<s1N;p++){
+            const inRight = (m >> p) & 1;
+            const px = inRight ? x + bw*0.75 + (Rr%2-0.5)*16 : x + bw*0.25 + (L%2-0.5)*16;
+            const py = y + bh*0.42 + Math.floor((inRight?Rr:L)/2)*16;
+            if(inRight) Rr++; else L++;
+            g1.fillStyle = pColors[p]; g1.beginPath(); g1.arc(px, py, 5.5, 0, Math.PI*2); g1.fill();
+          }
+          g1.fillStyle = muted; g1.font = "700 10px Atkinson Hyperlegible, sans-serif";
+          g1.fillText(`#${m+1} (${L}|${Rr})`, x+5, y+bh-5);
+        }
+        return;
+      }
+
+      // Two-chamber box (left half of canvas)
+      const bx = 28, by = 52, bw = 370, bh = 310, mid = bx + bw/2;
+      g1.fillStyle = col("--panel"); g1.strokeStyle = ink; g1.lineWidth = 2.5;
+      g1.fillRect(bx, by, bw, bh); g1.strokeRect(bx, by, bw, bh);
+
+      // Partition
+      if(!s1Open){
+        g1.strokeStyle = brand; g1.lineWidth = 5;
+        g1.beginPath(); g1.moveTo(mid, by); g1.lineTo(mid, by+bh); g1.stroke();
+      } else {
+        g1.strokeStyle = line; g1.lineWidth = 2; g1.setLineDash([6,5]);
+        g1.beginPath(); g1.moveTo(mid, by); g1.lineTo(mid, by+bh); g1.stroke();
+        g1.setLineDash([]);
+      }
+
+      // Update & draw particles
+      let nLeft = 0, nRight = 0;
+      for(const p of s1Parts){
+        p.x += p.vx; p.y += p.vy;
+        const rad = s1N > 10 ? 6 : 9;
+        if(p.x < bx+rad){ p.x = bx+rad; p.vx = Math.abs(p.vx); }
+        if(!s1Open && p.x > mid-rad){ p.x = mid-rad; p.vx = -Math.abs(p.vx); }
+        if(s1Open && p.x > bx+bw-rad){ p.x = bx+bw-rad; p.vx = -Math.abs(p.vx); }
+        if(p.y < by+rad){ p.y = by+rad; p.vy = Math.abs(p.vy); }
+        if(p.y > by+bh-rad){ p.y = by+bh-rad; p.vy = -Math.abs(p.vy); }
+        if(p.x < mid) nLeft++; else nRight++;
+        g1.fillStyle = p.color; g1.beginPath(); g1.arc(p.x, p.y, rad, 0, Math.PI*2); g1.fill();
+        g1.strokeStyle = "#fff"; g1.lineWidth = 1.5; g1.stroke();
+      }
+
+      g1.fillStyle = ink; g1.font = "700 14px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(`Chamber 1: ${nLeft}`, bx + 42, by - 14);
+      g1.fillText(`Chamber 2: ${nRight}`, mid + 42, by - 14);
+      g1.fillStyle = muted; g1.font = "13px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(s1Open ? "Partition REMOVED → Gas expands to 2V (Ω₂ = 2ᴺ)" : "Partition CLOSED → All particles in V (Ω₁ = 1)", bx, by + bh + 26);
+
+      // Right side: Binomial microstate distribution
+      const hx = 430, hy = 72, hw = 245, hh = 260;
+      g1.fillStyle = col("--panel"); g1.strokeStyle = line; g1.lineWidth = 1.5;
+      g1.fillRect(hx, hy, hw, hh); g1.strokeRect(hx, hy, hw, hh);
+      g1.fillStyle = ink; g1.font = "700 13px Atkinson Hyperlegible, sans-serif";
+      g1.fillText("Macrostate Probability (n_Left)", hx + 12, hy - 10);
+
+      const maxC = comb(s1N, Math.floor(s1N/2));
+      const barW = (hw - 24) / (s1N + 1);
+      for(let k=0; k<=s1N; k++){
+        const cVal = comb(s1N, k);
+        const hBar = (cVal / maxC) * (hh - 48);
+        const bxBar = hx + 12 + k*barW;
+        const isCurrent = k === nLeft;
+        g1.fillStyle = isCurrent ? brand : (s1Open ? blue : line);
+        g1.fillRect(bxBar + 1, hy + hh - 24 - hBar, Math.max(2, barW - 2), hBar);
+        if(s1N <= 10 || k===0 || k===s1N || k===Math.floor(s1N/2)){
+          g1.fillStyle = muted; g1.font = "10px Atkinson Hyperlegible, sans-serif";
+          g1.textAlign = "center";
+          g1.fillText(k, bxBar + barW/2, hy + hh - 8);
+          g1.textAlign = "left";
+        }
+      }
+      g1.fillStyle = brand; g1.font = "700 12px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(`Current split: (${nLeft} | ${nRight})`, hx + 12, hy + hh + 22);
+    } else {
+      // Mode B: Thermal Entropy Transfer
+      const TH = +document.getElementById("s1TH").value;
+      const TC = +document.getElementById("s1TC").value;
+      const dQ = +document.getElementById("s1DQ").value;
+      const dSH = -dQ / TH, dSC = dQ / TC, dST = dSH + dSC;
+
+      // Hot block
+      g1.fillStyle = "rgba(220,38,38,0.16)"; g1.strokeStyle = red; g1.lineWidth = 2.5;
+      g1.fillRect(45, 70, 170, 130); g1.strokeRect(45, 70, 170, 130);
+      g1.fillStyle = red; g1.font = "700 16px Atkinson Hyperlegible, sans-serif";
+      g1.fillText("HOT RESERVOIR", 66, 104);
+      g1.fillStyle = ink; g1.font = "700 22px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(`T_H = ${TH} K`, 72, 142);
+      g1.fillStyle = red; g1.font = "700 14px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(`ΔS_H = ${dSH.toFixed(2)} J/K`, 66, 178);
+
+      // Cold block
+      g1.fillStyle = "rgba(37,99,235,0.16)"; g1.strokeStyle = blue; g1.lineWidth = 2.5;
+      g1.fillRect(485, 70, 170, 130); g1.strokeRect(485, 70, 170, 130);
+      g1.fillStyle = blue; g1.font = "700 16px Atkinson Hyperlegible, sans-serif";
+      g1.fillText("COLD RESERVOIR", 502, 104);
+      g1.fillStyle = ink; g1.font = "700 22px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(`T_C = ${TC} K`, 512, 142);
+      g1.fillStyle = blue; g1.font = "700 14px Atkinson Hyperlegible, sans-serif";
+      g1.fillText(`ΔS_C = +${dSC.toFixed(2)} J/K`, 506, 178);
+
+      // Heat flow arrow
+      const ay = 135;
+      g1.strokeStyle = col("--amber"); g1.lineWidth = 10;
+      g1.beginPath(); g1.moveTo(225, ay); g1.lineTo(458, ay); g1.stroke();
+      g1.fillStyle = col("--amber");
+      g1.beginPath(); g1.moveTo(475, ay); g1.lineTo(448, ay-18); g1.lineTo(448, ay+18); g1.closePath(); g1.fill();
+      g1.fillStyle = ink; g1.font = "700 15px Atkinson Hyperlegible, sans-serif";
+      g1.textAlign = "center";
+      g1.fillText(`Heat Flow ΔQ = ${dQ} J`, 350, ay - 22);
+      g1.textAlign = "left";
+
+      if(s1PulseAnim > 0){
+        s1PulseAnim = Math.max(0, s1PulseAnim - 0.03);
+        const px = 225 + (1 - s1PulseAnim) * 235;
+        g1.fillStyle = "#F59E0B"; g1.beginPath(); g1.arc(px, ay, 12, 0, Math.PI*2); g1.fill();
+      }
+
+      // Entropy balance bar chart
+      const cy = 250;
+      g1.fillStyle = col("--panel"); g1.strokeStyle = line; g1.lineWidth = 1.5;
+      g1.fillRect(45, cy, 610, 140); g1.strokeRect(45, cy, 610, 140);
+      g1.fillStyle = ink; g1.font = "700 14px Atkinson Hyperlegible, sans-serif";
+      g1.fillText("Entropy Balance: ΔS_universe = ΔS_H + ΔS_C", 65, cy + 26);
+
+      const zeroX = 350, maxS = Math.max(3, Math.abs(dSH), Math.abs(dSC), Math.abs(dST));
+      const scale = 220 / maxS;
+      g1.strokeStyle = muted; g1.lineWidth = 1.5;
+      g1.beginPath(); g1.moveTo(zeroX, cy+40); g1.lineTo(zeroX, cy+126); g1.stroke();
+
+      const bars = [
+        { lbl: "ΔS_H (Hot)", val: dSH, c: red, y: cy+48 },
+        { lbl: "ΔS_C (Cold)", val: dSC, c: blue, y: cy+74 },
+        { lbl: "ΔS_universe", val: dST, c: dST >= 0 ? green : red, y: cy+100 }
+      ];
+      bars.forEach(b => {
+        g1.fillStyle = ink; g1.font = "700 12px Atkinson Hyperlegible, sans-serif";
+        g1.fillText(b.lbl, 65, b.y + 14);
+        const w = b.val * scale;
+        g1.fillStyle = b.c;
+        g1.fillRect(w >= 0 ? zeroX : zeroX + w, b.y, Math.abs(w), 18);
+        g1.fillText((b.val>=0?"+":"") + b.val.toFixed(2) + " J/K", w >= 0 ? zeroX + w + 6 : zeroX + w - 62, b.y + 14);
+      });
+    }
+  }
+
+  // =========================================================================
+  // STATION 2: FOUR THERMODYNAMIC PROCESSES
+  // =========================================================================
+  const c2 = document.getElementById("c2"), g2 = c2.getContext("2d");
+  let s2Proc = "isobaric";
+  let s2Compare = false;
+  let s2AnimDir = 0;
+  const s2Explored = new Set(["isobaric"]);
+  const s2Gas = Array.from({length: 26}, () => ({ x: Math.random(), y: Math.random(), vx: (Math.random()-0.5)*2, vy: (Math.random()-0.5)*2 }));
+
+  // Reference State A: n = 1.0 mol, pA = 200 kPa, VA = 15 L (0.015 m3) -> TA = pV/nR = 361 K
+  const pA = 200, VA = 15, n2 = 1.0, TA = (pA*1000 * (VA/1000)) / (n2 * R);
+
+  function calcS2(proc, prog){
+    // prog in [-100, 100], 0 = State A
+    const f = prog / 100; // -1 to +1
+    let p = pA, V = VA, T = TA, W = 0, dU = 0, Q = 0, dS = 0;
+    if(proc === "isobaric"){
+      V = VA * (1 + 0.55 * f); // 6.75 L to 23.25 L
+      p = pA;
+      T = (p*1000 * (V/1000)) / (n2 * R);
+      W = p * (V - VA) / 1000; // kJ (kPa * L = J -> /1000 = kJ)
+      dU = 1.5 * n2 * R * (T - TA) / 1000;
+      Q = dU + W;
+      dS = Q === 0 ? 0 : (Q > 0 ? 1 : -1);
+    } else if(proc === "isovolumetric"){
+      V = VA;
+      p = pA * (1 + 0.65 * f); // 70 to 330 kPa
+      T = (p*1000 * (V/1000)) / (n2 * R);
+      W = 0;
+      dU = 1.5 * n2 * R * (T - TA) / 1000;
+      Q = dU;
+      dS = Q === 0 ? 0 : (Q > 0 ? 1 : -1);
+    } else if(proc === "isothermal"){
+      V = VA * Math.pow(1.8, f); // ~8.33 to 27 L
+      p = pA * (VA / V);
+      T = TA;
+      dU = 0;
+      W = (n2 * R * TA * Math.log(V / VA)) / 1000;
+      Q = W;
+      dS = Q === 0 ? 0 : (Q > 0 ? 1 : -1);
+    } else { // adiabatic
+      V = VA * Math.pow(1.8, f);
+      p = pA * Math.pow(VA / V, 5/3);
+      T = TA * Math.pow(VA / V, 2/3);
+      dU = 1.5 * n2 * R * (T - TA) / 1000;
+      Q = 0;
+      W = -dU;
+      dS = 0;
+    }
+    return { p, V, T, W, dU, Q, dT: T - TA, dS };
+  }
+
+  function setSign(id, val){
+    const el = document.getElementById(id);
+    if(Math.abs(val) < 0.005){ el.textContent = "0"; el.className = "s-val s-zero"; }
+    else if(val > 0){ el.textContent = "+ (Pos)"; el.className = "s-val s-pos"; }
+    else { el.textContent = "− (Neg)"; el.className = "s-val s-neg"; }
+  }
+
+  function updateS2UI(){
+    const prog = +document.getElementById("s2Prog").value;
+    document.getElementById("s2ProgVal").textContent = (prog >= 0 ? "+" : "") + prog + "%";
+    const st = calcS2(s2Proc, prog);
+    document.getElementById("s2OutP").textContent = st.p.toFixed(0) + " kPa";
+    document.getElementById("s2OutV").textContent = st.V.toFixed(1) + " L";
+    document.getElementById("s2OutT").textContent = st.T.toFixed(0) + " K";
+    document.getElementById("s2OutW").textContent = (st.W>=0?"+":"") + st.W.toFixed(2) + " kJ";
+    document.getElementById("s2OutU").textContent = (st.dU>=0?"+":"") + st.dU.toFixed(2) + " kJ";
+    document.getElementById("s2OutQ").textContent = (st.Q>=0?"+":"") + st.Q.toFixed(2) + " kJ";
+    setSign("s2SignQ", st.Q); setSign("s2SignW", st.W); setSign("s2SignU", st.dU); setSign("s2SignT", st.dT); setSign("s2SignS", st.dS);
+
+    const laws = {
+      isobaric: "Isobaric (Δp = 0): Q = ΔU + pΔV",
+      isovolumetric: "Isovolumetric (ΔV = 0): W = 0  ⇒  Q = ΔU",
+      isothermal: "Isothermal (ΔT = 0): ΔU = 0  ⇒  Q = W",
+      adiabatic: "Adiabatic (Q = 0): W = −ΔU  (and ΔS = 0)"
+    };
+    document.getElementById("s2LawBox").textContent = laws[s2Proc];
+    document.getElementById("s2DoneCount").textContent = `${s2Explored.size} / 4`;
+    if(s2Explored.size === 4){
+      markDone(1);
+      reveal("clueS2a", "0"); reveal("clueS2b", "0"); reveal("clueS2c", "0"); reveal("clueS2d", "0");
+    }
+  }
+
+  document.querySelectorAll("#s2ProcSeg button").forEach(b => b.addEventListener("click", () => {
+    s2Proc = b.dataset.p; s2Explored.add(s2Proc); s2AnimDir = 0;
+    document.querySelectorAll("#s2ProcSeg button").forEach(x => x.setAttribute("aria-checked", x===b?"true":"false"));
+    updateS2UI();
+  }));
+  document.getElementById("s2Prog").addEventListener("input", () => { s2AnimDir = 0; updateS2UI(); });
+  document.getElementById("s2AnimFwd").addEventListener("click", () => { document.getElementById("s2Prog").value = -80; s2AnimDir = 1; });
+  document.getElementById("s2AnimRev").addEventListener("click", () => { document.getElementById("s2Prog").value = 80; s2AnimDir = -1; });
+  document.getElementById("s2CompareBtn").addEventListener("click", () => { s2Compare = !s2Compare; });
+  document.getElementById("s2Reset").addEventListener("click", () => { s2AnimDir = 0; document.getElementById("s2Prog").value = 0; updateS2UI(); });
+
+  function drawS2(){
+    if(s2AnimDir !== 0){
+      const sl = document.getElementById("s2Prog");
+      let v = +sl.value + s2AnimDir * 1.4;
+      if(v >= 90 || v <= -90){ v = Math.max(-90, Math.min(90, v)); s2AnimDir = 0; }
+      sl.value = v; updateS2UI();
+    }
+    const W = c2.width, H = c2.height;
+    g2.clearRect(0,0,W,H);
+    g2.fillStyle = col("--soft"); g2.fillRect(0,0,W,H);
+    const ink = col("--ink"), muted = col("--muted"), line = col("--line"), blue = col("--blue"), brand = col("--brand"), green = col("--green"), amber = col("--amber"), red = col("--red");
+
+    const prog = +document.getElementById("s2Prog").value;
+    const st = calcS2(s2Proc, prog);
+
+    // LEFT: Cylinder & Piston
+    const cx = 42, cy = 70, cw = 195, ch = 280;
+    const vFrac = Math.max(0.22, Math.min(0.92, st.V / 29));
+    const gasH = ch * vFrac;
+    const pistonY = cy + ch - gasH;
+
+    // Temperature color
+    const tNorm = Math.max(0, Math.min(1, (st.T - 200) / 400));
+    const rC = Math.round(45 + 195*tNorm), bC = Math.round(235 - 195*tNorm);
+    const gasCol = `rgba(${rC}, 95, ${bC}, 0.22)`;
+    const pCol = `rgb(${rC}, 85, ${bC})`;
+
+    // Insulated jacket for Adiabatic
+    if(s2Proc === "adiabatic"){
+      g2.fillStyle = "rgba(217,119,6,0.22)"; g2.strokeStyle = amber; g2.lineWidth = 2;
+      g2.fillRect(cx-14, cy-4, cw+28, ch+18); g2.strokeRect(cx-14, cy-4, cw+28, ch+18);
+      g2.fillStyle = amber; g2.font = "700 11px Atkinson Hyperlegible, sans-serif";
+      g2.fillText("THERMALLY INSULATED (Q = 0)", cx-4, cy+ch+30);
+    }
+
+    g2.fillStyle = col("--panel"); g2.fillRect(cx, cy, cw, ch);
+    g2.fillStyle = gasCol; g2.fillRect(cx, pistonY, cw, gasH);
+
+    // Gas particles speed proportional to sqrt(T)
+    const spd = 0.008 * Math.sqrt(st.T / 300);
+    for(const pt of s2Gas){
+      pt.x += pt.vx * spd; pt.y += pt.vy * spd;
+      if(pt.x < 0.06 || pt.x > 0.94) pt.vx *= -1;
+      if(pt.y < 0.06 || pt.y > 0.94) pt.vy *= -1;
+      pt.x = Math.max(0.06, Math.min(0.94, pt.x));
+      pt.y = Math.max(0.06, Math.min(0.94, pt.y));
+      g2.fillStyle = pCol;
+      g2.beginPath(); g2.arc(cx + pt.x*cw, pistonY + pt.y*gasH, 4.5, 0, Math.PI*2); g2.fill();
+    }
+
+    // Cylinder walls
+    g2.strokeStyle = ink; g2.lineWidth = 3;
+    g2.beginPath(); g2.moveTo(cx, cy); g2.lineTo(cx, cy+ch); g2.lineTo(cx+cw, cy+ch); g2.lineTo(cx+cw, cy); g2.stroke();
+
+    // Piston head & rod
+    g2.fillStyle = s2Proc === "isovolumetric" ? "#64748B" : "#334155";
+    g2.fillRect(cx+2, pistonY-14, cw-4, 14);
+    g2.fillRect(cx+cw/2-7, cy-24, 14, Math.max(10, pistonY - cy + 12));
+    if(s2Proc === "isovolumetric"){
+      g2.fillStyle = red; g2.font = "700 11px Atkinson Hyperlegible, sans-serif";
+      g2.fillText("LOCKED PISTON (ΔV = 0)", cx+26, pistonY-20);
+    }
+
+    // Heat Q arrow at bottom
+    if(Math.abs(st.Q) > 0.05){
+      const qIn = st.Q > 0;
+      g2.fillStyle = qIn ? red : blue;
+      g2.font = "700 13px Atkinson Hyperlegible, sans-serif";
+      g2.fillText(qIn ? `▲ Heat IN (+Q)` : `▼ Heat OUT (−Q)`, cx + 42, cy + ch + 28);
+    }
+    g2.fillStyle = ink; g2.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g2.fillText(`T = ${st.T.toFixed(0)} K`, cx, cy - 34);
+
+    // RIGHT: p-V Diagram
+    const gx = 310, gy = 45, gw = 360, gh = 315;
+    g2.fillStyle = col("--panel"); g2.strokeStyle = line; g2.lineWidth = 1.5;
+    g2.fillRect(gx, gy, gw, gh); g2.strokeRect(gx, gy, gw, gh);
+
+    const toX = v => gx + (v / 32) * gw;
+    const toY = p => gy + gh - (p / 460) * gh;
+
+    // Background dashed isotherms
+    g2.strokeStyle = line; g2.lineWidth = 1.2; g2.setLineDash([4,4]);
+    [220, 361, 520, 720].forEach(Tiso => {
+      g2.beginPath();
+      for(let v=3; v<=31; v+=0.5){
+        const p = (n2*R*Tiso)/(v); // kPa since L = 1e-3 m3
+        if(p > 455) continue;
+        const x = toX(v), y = toY(p);
+        if(v===3 || (n2*R*Tiso)/(v-0.5) > 455) g2.moveTo(x,y); else g2.lineTo(x,y);
+      }
+      g2.stroke();
+    });
+    g2.setLineDash([]);
+
+    // Optional overlay of all 4 curves from State A
+    if(s2Compare){
+      const allP = [
+        { p: "isobaric", c: blue, lbl: "Isobaric" },
+        { p: "isovolumetric", c: amber, lbl: "Isovol." },
+        { p: "isothermal", c: green, lbl: "Isothermal" },
+        { p: "adiabatic", c: brand, lbl: "Adiabatic" }
+      ];
+      allP.forEach(item => {
+        g2.strokeStyle = item.c; g2.lineWidth = 2; g2.globalAlpha = 0.55;
+        g2.beginPath();
+        for(let t=-80; t<=80; t+=4){
+          const pt = calcS2(item.p, t);
+          if(pt.p > 455) continue;
+          const x = toX(pt.V), y = toY(pt.p);
+          if(t===-80) g2.moveTo(x,y); else g2.lineTo(x,y);
+        }
+        g2.stroke(); g2.globalAlpha = 1;
+      });
+    }
+
+    // Shaded work area under active curve from 0 to prog
+    if(s2Proc !== "isovolumetric" && Math.abs(prog) > 2){
+      g2.fillStyle = prog > 0 ? "rgba(5,150,105,0.20)" : "rgba(217,119,6,0.22)";
+      g2.beginPath();
+      const s0 = calcS2(s2Proc, 0);
+      g2.moveTo(toX(s0.V), gy + gh);
+      const step = prog > 0 ? 2 : -2;
+      for(let t=0; prog>0 ? t<=prog : t>=prog; t+=step){
+        const pt = calcS2(s2Proc, t);
+        g2.lineTo(toX(pt.V), toY(Math.min(455, pt.p)));
+      }
+      g2.lineTo(toX(st.V), gy + gh);
+      g2.closePath(); g2.fill();
+    }
+
+    // Active process curve
+    g2.strokeStyle = brand; g2.lineWidth = 3.5;
+    g2.beginPath();
+    let started = false;
+    const step = prog >= 0 ? 2 : -2;
+    for(let t=0; prog>=0 ? t<=prog : t>=prog; t+=step){
+      const pt = calcS2(s2Proc, t);
+      if(pt.p > 455) continue;
+      const x = toX(pt.V), y = toY(pt.p);
+      if(!started){ g2.moveTo(x,y); started = true; } else g2.lineTo(x,y);
+    }
+    g2.stroke();
+
+    // State A & Current dot
+    g2.fillStyle = ink; g2.beginPath(); g2.arc(toX(VA), toY(pA), 5.5, 0, Math.PI*2); g2.fill();
+    g2.fillText("A", toX(VA)+8, toY(pA)-6);
+    g2.fillStyle = brand; g2.beginPath(); g2.arc(toX(st.V), toY(Math.min(455, st.p)), 7.5, 0, Math.PI*2); g2.fill();
+
+    // Axes labels
+    g2.strokeStyle = ink; g2.lineWidth = 2;
+    g2.beginPath(); g2.moveTo(gx, gy); g2.lineTo(gx, gy+gh); g2.lineTo(gx+gw, gy+gh); g2.stroke();
+    g2.fillStyle = ink; g2.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g2.fillText("Pressure p (kPa)", gx + 8, gy + 18);
+    g2.fillText("Volume V (L)", gx + gw - 85, gy + gh + 24);
+  }
+
+  // =========================================================================
+  // STATION 3: MONATOMIC ADIABATIC LAB (OBJECTIVE 7)
+  // =========================================================================
+  const c3 = document.getElementById("c3"), g3 = c3.getContext("2d");
+  let s3DidExp = false, s3DidComp = false;
+
+  function updateS3(){
+    const p1 = +document.getElementById("s3P1").value;
+    const V1 = +document.getElementById("s3V1").value;
+    const T1 = +document.getElementById("s3T1").value;
+    const V2 = +document.getElementById("s3V2").value;
+    document.getElementById("s3LblP1").textContent = p1;
+    document.getElementById("s3LblV1").textContent = V1.toFixed(1);
+    document.getElementById("s3LblT1").textContent = T1;
+    document.getElementById("s3LblV2").textContent = V2.toFixed(1);
+
+    const p2 = p1 * Math.pow(V1 / V2, 5/3);
+    const p2Iso = p1 * (V1 / V2);
+    const T2 = T1 * Math.pow(V1 / V2, 2/3);
+    // W = -dU = -1.5 * nR(T2-T1) = -1.5 * (p2*V2 - p1*V1) in J -> /1000 kJ
+    const WkJ = -1.5 * (p2*V2 - p1*V1) / 1000;
+    const k1 = p1 * Math.pow(V1, 5/3), k2 = p2 * Math.pow(V2, 5/3);
+
+    document.getElementById("s3OutP2").textContent = p2.toFixed(0) + " kPa";
+    document.getElementById("s3OutP2Iso").textContent = p2Iso.toFixed(0) + " kPa";
+    document.getElementById("s3OutT2").textContent = T2.toFixed(0) + " K";
+    document.getElementById("s3OutW").textContent = (WkJ>=0?"+":"") + WkJ.toFixed(2) + " kJ";
+    document.getElementById("s3InvariantMsg").innerHTML = `Invariant check: p₁V₁<sup>5/3</sup> = <strong>${k1.toFixed(0)}</strong> &nbsp;=&nbsp; p₂V₂<sup>5/3</sup> = <strong>${k2.toFixed(0)}</strong>`;
+
+    if(V2 > V1 + 0.3) s3DidExp = true;
+    if(V2 < V1 - 0.3) s3DidComp = true;
+    if(s3DidExp && s3DidComp){
+      markDone(2);
+      reveal("clueS3a", "internal energy");
+      reveal("clueS3b", "steeper");
+    }
+    drawS3();
+  }
+
+  ["s3P1","s3V1","s3T1","s3V2"].forEach(id => document.getElementById(id).addEventListener("input", updateS3));
+  document.getElementById("s3Pre1").addEventListener("click", () => {
+    document.getElementById("s3P1").value=750; document.getElementById("s3V1").value=1.8; document.getElementById("s3T1").value=590; document.getElementById("s3V2").value=4.2; updateS3();
+  });
+  document.getElementById("s3Pre2").addEventListener("click", () => {
+    document.getElementById("s3P1").value=400; document.getElementById("s3V1").value=3.1; document.getElementById("s3T1").value=590; document.getElementById("s3V2").value=2.1; updateS3();
+  });
+  document.getElementById("s3Pre3").addEventListener("click", () => {
+    document.getElementById("s3P1").value=600; document.getElementById("s3V1").value=2.0; document.getElementById("s3T1").value=600; document.getElementById("s3V2").value=4.0; updateS3();
+  });
+
+  function drawS3(){
+    const W = c3.width, H = c3.height;
+    g3.clearRect(0,0,W,H);
+    g3.fillStyle = col("--soft"); g3.fillRect(0,0,W,H);
+    const ink = col("--ink"), muted = col("--muted"), line = col("--line"), blue = col("--blue"), brand = col("--brand"), amber = col("--amber");
+
+    const p1 = +document.getElementById("s3P1").value;
+    const V1 = +document.getElementById("s3V1").value;
+    const T1 = +document.getElementById("s3T1").value;
+    const V2 = +document.getElementById("s3V2").value;
+    const p2 = p1 * Math.pow(V1 / V2, 5/3);
+    const p2Iso = p1 * (V1 / V2);
+    const T2 = T1 * Math.pow(V1 / V2, 2/3);
+
+    const gx = 68, gy = 38, gw = 490, gh = 330;
+    g3.fillStyle = col("--panel"); g3.strokeStyle = line; g3.lineWidth = 1.5;
+    g3.fillRect(gx, gy, gw, gh); g3.strokeRect(gx, gy, gw, gh);
+
+    const maxP = Math.max(1000, p1*1.15, p2*1.12);
+    const toX = v => gx + (v / 6.4) * gw;
+    const toY = p => gy + gh - (p / maxP) * gh;
+
+    // Grid
+    g3.strokeStyle = line; g3.lineWidth = 1;
+    for(let v=1; v<=6; v++){
+      const x = toX(v); g3.beginPath(); g3.moveTo(x, gy); g3.lineTo(x, gy+gh); g3.stroke();
+      g3.fillStyle = muted; g3.font = "11px Atkinson Hyperlegible, sans-serif"; g3.fillText(v+" L", x-8, gy+gh+16);
+    }
+    for(let p=200; p<=maxP; p+=200){
+      const y = toY(p); g3.beginPath(); g3.moveTo(gx, y); g3.lineTo(gx+gw, y); g3.stroke();
+      g3.fillStyle = muted; g3.fillText(p, gx-34, y+4);
+    }
+
+    // Shaded adiabatic work area
+    const vMin = Math.min(V1, V2), vMax = Math.max(V1, V2);
+    g3.fillStyle = V2 >= V1 ? "rgba(5,150,105,0.18)" : "rgba(217,119,6,0.20)";
+    g3.beginPath();
+    g3.moveTo(toX(vMin), gy+gh);
+    for(let v=vMin; v<=vMax+0.02; v+=0.05){
+      const p = p1 * Math.pow(V1 / v, 5/3);
+      g3.lineTo(toX(v), toY(Math.min(maxP, p)));
+    }
+    g3.lineTo(toX(vMax), gy+gh); g3.closePath(); g3.fill();
+
+    // Isothermal reference curve (dashed blue)
+    g3.strokeStyle = blue; g3.lineWidth = 2.5; g3.setLineDash([7,5]);
+    g3.beginPath();
+    let stI = false;
+    for(let v=0.8; v<=6.2; v+=0.06){
+      const p = p1 * (V1 / v);
+      if(p > maxP) continue;
+      if(!stI){ g3.moveTo(toX(v), toY(p)); stI = true; } else g3.lineTo(toX(v), toY(p));
+    }
+    g3.stroke(); g3.setLineDash([]);
+
+    // Adiabatic curve (solid brand)
+    g3.strokeStyle = brand; g3.lineWidth = 3.5;
+    g3.beginPath();
+    let stA = false;
+    for(let v=0.8; v<=6.2; v+=0.06){
+      const p = p1 * Math.pow(V1 / v, 5/3);
+      if(p > maxP) continue;
+      if(!stA){ g3.moveTo(toX(v), toY(p)); stA = true; } else g3.lineTo(toX(v), toY(p));
+    }
+    g3.stroke();
+
+    // Points 1, 2 (adiab), 2 (iso)
+    g3.fillStyle = ink; g3.beginPath(); g3.arc(toX(V1), toY(p1), 6.5, 0, Math.PI*2); g3.fill();
+    g3.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g3.fillText(`State 1 (${p1} kPa, ${V1} L)`, toX(V1)+10, toY(p1)-8);
+
+    if(p2 <= maxP){
+      g3.fillStyle = brand; g3.beginPath(); g3.arc(toX(V2), toY(p2), 7, 0, Math.PI*2); g3.fill();
+      g3.fillText(`Adiabatic 2 (${p2.toFixed(0)} kPa)`, toX(V2)+10, toY(p2)+16);
+    }
+    if(p2Iso <= maxP){
+      g3.fillStyle = blue; g3.beginPath(); g3.arc(toX(V2), toY(p2Iso), 5.5, 0, Math.PI*2); g3.fill();
+      g3.fillText(`Isothermal (${p2Iso.toFixed(0)} kPa)`, toX(V2)+10, toY(p2Iso)-8);
+    }
+
+    // Thermometer on right
+    const tx = 595, ty = 60, tw = 70, th = 290;
+    g3.fillStyle = col("--panel"); g3.strokeStyle = line; g3.lineWidth = 1.5;
+    g3.fillRect(tx, ty, tw, th); g3.strokeRect(tx, ty, tw, th);
+    const tFrac = Math.max(0.08, Math.min(0.95, T2 / 1100));
+    const fillH = (th - 60) * tFrac;
+    g3.fillStyle = T2 > T1 ? "#DC2626" : "#2563EB";
+    g3.fillRect(tx+24, ty + th - 36 - fillH, 22, fillH);
+    g3.fillStyle = ink; g3.font = "700 12px Atkinson Hyperlegible, sans-serif";
+    g3.fillText("Temp T₂", tx+10, ty+20);
+    g3.fillText(`${T2.toFixed(0)} K`, tx+14, ty+th-12);
+
+    // Legend
+    g3.fillStyle = brand; g3.fillText("━━ Adiabatic (pV⁵/³ = const)", gx+14, gy+22);
+    g3.fillStyle = blue; g3.fillText("┅┅ Isothermal (pV = const)", gx+225, gy+22);
+    g3.fillStyle = ink; g3.fillText("Volume V (×10⁻³ m³)", gx+gw-140, gy+gh+36);
+  }
+
+  // =========================================================================
+  // STATION 4: CYCLIC PROCESSES & HEAT ENGINES (OBJ 8 & 9)
+  // =========================================================================
+  const c4 = document.getElementById("c4"), g4 = c4.getContext("2d");
+  let s4Cycle = "rect", s4Playing = false, s4Phase = 0, s4ShowGrid = false;
+  const s4Explored = new Set(["rect"]);
+
+  function getS4Metrics(){
+    const pH = +document.getElementById("s4PH").value;
+    const pL = Math.min(pH - 75, +document.getElementById("s4PL").value);
+    const Vmin = 2.0, Vmax = +document.getElementById("s4VMax").value;
+    let Wout = 0, QH = 0, QC = 0;
+    if(s4Cycle === "rect"){
+      // W = (pH - pL)*(Vmax - Vmin) in J -> /1000 kJ
+      Wout = (pH - pL) * (Vmax - Vmin) / 1000;
+      // For monatomic ideal gas:
+      // 1->2 isovol heating: Q12 = 1.5*(pH-pL)*Vmin
+      // 2->3 isobaric expansion: Q23 = 2.5*pH*(Vmax-Vmin)
+      QH = (1.5*(pH-pL)*Vmin + 2.5*pH*(Vmax-Vmin)) / 1000;
+      QC = QH - Wout;
+    } else if(s4Cycle === "tri"){
+      Wout = 0.5 * (pH - pL) * (Vmax - Vmin) / 1000;
+      // 1->2 isovol heating: 1.5*(pH-pL)*Vmin; 2->3 linear expansion (approx Q_in on expansion)
+      const dU23 = 1.5*(pL*Vmax - pH*Vmin);
+      const W23 = 0.5*(pH+pL)*(Vmax-Vmin);
+      QH = (1.5*(pH-pL)*Vmin + Math.max(0, dU23 + W23)) / 1000;
+      QC = QH - Wout;
+    } else { // IB 3-Step ABCA: A->B isothermal expansion (Vmin->Vmax at pA=pH), B->C isovol drop to pC = pH*(Vmin/Vmax)^(5/3), C->A adiabatic compression
+      const pA3 = pH, pB3 = pH * (Vmin / Vmax), pC3 = pH * Math.pow(Vmin / Vmax, 5/3);
+      const WAB = pA3 * Vmin * Math.log(Vmax / Vmin) / 1000; // = QH
+      const WCA = -1.5 * (pA3*Vmin - pC3*Vmax) / 1000; // negative (work done on gas)
+      QH = WAB;
+      Wout = WAB + WCA;
+      QC = QH - Wout;
+    }
+    const eta = QH > 0 ? (Wout / QH) * 100 : 0;
+    return { pH, pL, Vmin, Vmax, Wout, QH, QC, eta };
+  }
+
+  function updateS4UI(){
+    const m = getS4Metrics();
+    document.getElementById("s4LblPH").textContent = m.pH;
+    document.getElementById("s4LblPL").textContent = m.pL;
+    document.getElementById("s4LblVMax").textContent = m.Vmax.toFixed(1);
+    document.getElementById("s4OutQH").textContent = m.QH.toFixed(2) + " kJ";
+    document.getElementById("s4OutQC").textContent = m.QC.toFixed(2) + " kJ";
+    document.getElementById("s4OutW").textContent = m.Wout.toFixed(2) + " kJ";
+    document.getElementById("s4OutEta").textContent = m.eta.toFixed(1) + "%";
+    if(s4Explored.size === 3){
+      markDone(3);
+      reveal("clueS4a", "enclosed area");
+      reveal("clueS4b", "B");
+    }
+  }
+
+  document.querySelectorAll("#s4CycleSeg button").forEach(b => b.addEventListener("click", () => {
+    s4Cycle = b.dataset.c; s4Explored.add(s4Cycle); s4Phase = 0;
+    document.querySelectorAll("#s4CycleSeg button").forEach(x => x.setAttribute("aria-checked", x===b?"true":"false"));
+    updateS4UI();
+  }));
+  ["s4PH","s4PL","s4VMax"].forEach(id => document.getElementById(id).addEventListener("input", updateS4UI));
+  document.getElementById("s4PlayBtn").addEventListener("click", () => {
+    s4Playing = !s4Playing;
+    document.getElementById("s4PlayBtn").textContent = s4Playing ? "⏸ Pause Cycle" : "▶ Play Engine Cycle";
+  });
+  document.getElementById("s4StepBtn").addEventListener("click", () => {
+    s4Playing = false; document.getElementById("s4PlayBtn").textContent = "▶ Play Engine Cycle";
+    s4Phase = (Math.floor(s4Phase * 4) + 1) % 4 / 4 + 0.12;
+  });
+  document.getElementById("s4GridBtn").addEventListener("click", () => { s4ShowGrid = !s4ShowGrid; });
+
+  function drawS4(){
+    if(s4Playing) s4Phase = (s4Phase + 0.004) % 1;
+    const W = c4.width, H = c4.height;
+    g4.clearRect(0,0,W,H);
+    g4.fillStyle = col("--soft"); g4.fillRect(0,0,W,H);
+    const ink = col("--ink"), muted = col("--muted"), line = col("--line"), blue = col("--blue"), brand = col("--brand"), green = col("--green"), red = col("--red");
+    const m = getS4Metrics();
+
+    // Left: p-V loop
+    const gx = 60, gy = 40, gw = 390, gh = 320;
+    g4.fillStyle = col("--panel"); g4.strokeStyle = line; g4.lineWidth = 1.5;
+    g4.fillRect(gx, gy, gw, gh); g4.strokeRect(gx, gy, gw, gh);
+
+    const toX = v => gx + (v / 13) * gw;
+    const toY = p => gy + gh - (p / 880) * gh;
+
+    if(s4ShowGrid){
+      g4.strokeStyle = line; g4.lineWidth = 1;
+      for(let v=1; v<=12; v++){ const x=toX(v); g4.beginPath(); g4.moveTo(x,gy); g4.lineTo(x,gy+gh); g4.stroke(); }
+      for(let p=100; p<=800; p+=100){ const y=toY(p); g4.beginPath(); g4.moveTo(gx,y); g4.lineTo(gx+gw,y); g4.stroke(); }
+      g4.fillStyle = muted; g4.font = "700 11px Atkinson Hyperlegible, sans-serif";
+      g4.fillText("1 grid square = 100 kPa × 1 L = 100 J = 0.10 kJ", gx+12, gy+18);
+    }
+
+    // Build loop points
+    const pts = [];
+    if(s4Cycle === "rect"){
+      pts.push({V:m.Vmin, p:m.pL, lbl:"1"}, {V:m.Vmin, p:m.pH, lbl:"2"}, {V:m.Vmax, p:m.pH, lbl:"3"}, {V:m.Vmax, p:m.pL, lbl:"4"});
+    } else if(s4Cycle === "tri"){
+      pts.push({V:m.Vmin, p:m.pL, lbl:"1"}, {V:m.Vmin, p:m.pH, lbl:"2"}, {V:m.Vmax, p:m.pL, lbl:"3"});
+    }
+
+    // Draw enclosed area
+    g4.fillStyle = "rgba(5,150,105,0.22)";
+    g4.strokeStyle = brand; g4.lineWidth = 3;
+    let curV = m.Vmin, curP = m.pL;
+
+    if(s4Cycle === "rect" || s4Cycle === "tri"){
+      g4.beginPath();
+      pts.forEach((pt,i) => i===0 ? g4.moveTo(toX(pt.V), toY(pt.p)) : g4.lineTo(toX(pt.V), toY(pt.p)));
+      g4.closePath(); g4.fill(); g4.stroke();
+      pts.forEach(pt => {
+        g4.fillStyle = ink; g4.beginPath(); g4.arc(toX(pt.V), toY(pt.p), 5, 0, Math.PI*2); g4.fill();
+        g4.font = "700 13px Atkinson Hyperlegible, sans-serif"; g4.fillText(pt.lbl, toX(pt.V)-14, toY(pt.p)-8);
+      });
+      // Interpolate marker
+      const segs = pts.length, pos = s4Phase * segs, idx = Math.floor(pos), frac = pos - idx;
+      const a = pts[idx], b = pts[(idx+1)%segs];
+      curV = a.V + (b.V - a.V)*frac; curP = a.p + (b.p - a.p)*frac;
+    } else {
+      // IB ABCA cycle
+      const pA3 = m.pH, pB3 = m.pH*(m.Vmin/m.Vmax), pC3 = m.pH*Math.pow(m.Vmin/m.Vmax, 5/3);
+      g4.beginPath();
+      for(let i=0;i<=30;i++){ const v=m.Vmin+(m.Vmax-m.Vmin)*i/30; const p=pA3*(m.Vmin/v); i===0?g4.moveTo(toX(v),toY(p)):g4.lineTo(toX(v),toY(p)); }
+      g4.lineTo(toX(m.Vmax), toY(pC3));
+      for(let i=30;i>=0;i--){ const v=m.Vmin+(m.Vmax-m.Vmin)*i/30; const p=pA3*Math.pow(m.Vmin/v,5/3); g4.lineTo(toX(v),toY(p)); }
+      g4.closePath(); g4.fill(); g4.stroke();
+      g4.fillStyle = ink; g4.font = "700 13px Atkinson Hyperlegible, sans-serif";
+      g4.fillText("A", toX(m.Vmin)-14, toY(pA3)-6);
+      g4.fillText("B (Max S)", toX(m.Vmax)+6, toY(pB3)-4);
+      g4.fillText("C", toX(m.Vmax)+6, toY(pC3)+14);
+      if(s4Phase < 1/3){ const f=s4Phase*3; curV=m.Vmin+(m.Vmax-m.Vmin)*f; curP=pA3*(m.Vmin/curV); }
+      else if(s4Phase < 2/3){ const f=(s4Phase-1/3)*3; curV=m.Vmax; curP=pB3+(pC3-pB3)*f; }
+      else { const f=(s4Phase-2/3)*3; curV=m.Vmax-(m.Vmax-m.Vmin)*f; curP=pA3*Math.pow(m.Vmin/curV,5/3); }
+    }
+
+    // Moving state marker
+    g4.fillStyle = green; g4.beginPath(); g4.arc(toX(curV), toY(curP), 7.5, 0, Math.PI*2); g4.fill();
+    g4.strokeStyle = "#fff"; g4.lineWidth = 2; g4.stroke();
+
+    // Enclosed label
+    g4.fillStyle = ink; g4.font = "700 14px Atkinson Hyperlegible, sans-serif";
+    g4.fillText(`Area = ΔW_out = ${m.Wout.toFixed(2)} kJ`, gx + 100, gy + gh - 20);
+    g4.fillText("p (kPa)", gx - 48, gy + 14);
+    g4.fillText("Volume V (L)", gx + gw - 85, gy + gh + 26);
+
+    // Right: Heat Engine Energy Flow (Sankey-style)
+    const sx = 485;
+    g4.fillStyle = "rgba(220,38,38,0.16)"; g4.strokeStyle = red; g4.lineWidth = 2;
+    g4.fillRect(sx, 40, 185, 55); g4.strokeRect(sx, 40, 185, 55);
+    g4.fillStyle = red; g4.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g4.fillText("HOT RESERVOIR", sx+38, 63);
+    g4.fillStyle = ink; g4.fillText(`Q_H = ${m.QH.toFixed(2)} kJ`, sx+48, 84);
+
+    // Engine circle
+    const ex = sx + 92, ey = 200;
+    const wQH = 34, wW = Math.max(8, (m.Wout/m.QH)*wQH), wQC = Math.max(8, (m.QC/m.QH)*wQH);
+    g4.fillStyle = "rgba(220,38,38,0.5)"; g4.fillRect(ex - wQH/2, 95, wQH, 68);
+    g4.fillStyle = "rgba(37,99,235,0.5)"; g4.fillRect(ex - wQC/2, 238, wQC, 68);
+    g4.fillStyle = "rgba(5,150,105,0.7)"; g4.fillRect(ex + 38, ey - wW/2, 65, wW);
+
+    g4.fillStyle = col("--panel"); g4.strokeStyle = ink; g4.lineWidth = 2.5;
+    g4.beginPath(); g4.arc(ex, ey, 40, 0, Math.PI*2); g4.fill(); g4.stroke();
+    g4.fillStyle = ink; g4.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g4.textAlign = "center"; g4.fillText("HEAT", ex, ey-3); g4.fillText("ENGINE", ex, ey+14); g4.textAlign = "left";
+
+    g4.fillStyle = green; g4.font = "700 12px Atkinson Hyperlegible, sans-serif";
+    g4.fillText(`W_out`, ex + 44, ey - wW/2 - 6);
+    g4.fillText(`${m.Wout.toFixed(2)} kJ`, ex + 44, ey + wW/2 + 15);
+
+    g4.fillStyle = "rgba(37,99,235,0.16)"; g4.strokeStyle = blue; g4.lineWidth = 2;
+    g4.fillRect(sx, 306, 185, 55); g4.strokeRect(sx, 306, 185, 55);
+    g4.fillStyle = blue; g4.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g4.fillText("COLD RESERVOIR", sx+34, 329);
+    g4.fillStyle = ink; g4.fillText(`Q_C = ${m.QC.toFixed(2)} kJ`, sx+48, 350);
+  }
+
+  // =========================================================================
+  // STATION 5: CARNOT CYCLE (SYNCHRONIZED p-V & T-S) (OBJ 10)
+  // =========================================================================
+  const c5 = document.getElementById("c5"), g5 = c5.getContext("2d");
+  let s5Playing = true, s5Phase = 0;
+  let s5DidRun = false, s5DidClaim = false;
+
+  function updateS5UI(){
+    let TH = +document.getElementById("s5TH").value;
+    let TC = +document.getElementById("s5TC").value;
+    if(TC >= TH - 40){ TC = TH - 40; document.getElementById("s5TC").value = TC; }
+    document.getElementById("s5LblTH").textContent = TH;
+    document.getElementById("s5LblTC").textContent = TC;
+    document.getElementById("s5OutTH").textContent = TH + " K";
+    document.getElementById("s5OutTC").textContent = TC + " K";
+    const etaC = (1 - TC / TH) * 100;
+    document.getElementById("s5OutEtaC").textContent = etaC.toFixed(1) + "%";
+
+    const QH = +document.getElementById("s5QH").value;
+    const QC = Math.min(QH - 5, +document.getElementById("s5QC").value);
+    document.getElementById("s5LblQH").textContent = QH;
+    document.getElementById("s5LblQC").textContent = QC;
+    const etaClaim = (1 - QC / QH) * 100;
+    const box = document.getElementById("s5ClaimBox");
+    const txt = document.getElementById("s5ClaimText");
+    if(etaClaim > etaC + 0.05){
+      box.className = "status-bar step-warn";
+      txt.innerHTML = `Claimed η = <strong>${etaClaim.toFixed(1)}%</strong> &gt; η<sub>C</sub> = <strong>${etaC.toFixed(1)}%</strong> → <strong>IMPOSSIBLE!</strong> Violates 2nd Law.`;
+    } else {
+      box.className = "status-bar step-ok";
+      txt.innerHTML = `Claimed η = <strong>${etaClaim.toFixed(1)}%</strong> ≤ η<sub>C</sub> = <strong>${etaC.toFixed(1)}%</strong> → <strong>Thermodynamically Possible ✓</strong>`;
+    }
+    if(s5DidRun && s5DidClaim){
+      markDone(4);
+      reveal("clueS5a", "rectangle");
+      reveal("clueS5b", "Q_C / T_C");
+    }
+  }
+
+  ["s5TH","s5TC"].forEach(id => document.getElementById(id).addEventListener("input", () => { s5DidRun = true; updateS5UI(); }));
+  ["s5QH","s5QC"].forEach(id => document.getElementById(id).addEventListener("input", () => { s5DidClaim = true; updateS5UI(); }));
+  document.getElementById("s5PlayBtn").addEventListener("click", () => {
+    s5Playing = !s5Playing; s5DidRun = true; updateS5UI();
+    document.getElementById("s5PlayBtn").textContent = s5Playing ? "⏸ Pause Carnot" : "▶ Play Carnot Cycle";
+  });
+  document.querySelectorAll("#s5 [data-st]").forEach(b => b.addEventListener("click", () => {
+    s5Playing = false; document.getElementById("s5PlayBtn").textContent = "▶ Play Carnot Cycle";
+    s5Phase = (+b.dataset.st) / 4 + 0.12; s5DidRun = true; updateS5UI();
+  }));
+  document.getElementById("s5SyllabusClaim").addEventListener("click", () => {
+    document.getElementById("s5TH").value = 500; document.getElementById("s5TC").value = 300;
+    document.getElementById("s5QH").value = 100; document.getElementById("s5QC").value = 25;
+    s5DidRun = true; s5DidClaim = true; updateS5UI();
+  });
+
+  function drawS5(){
+    if(s5Playing) s5Phase = (s5Phase + 0.0035) % 1;
+    const W = c5.width, H = c5.height;
+    g5.clearRect(0,0,W,H);
+    g5.fillStyle = col("--soft"); g5.fillRect(0,0,W,H);
+    const ink = col("--ink"), muted = col("--muted"), line = col("--line"), blue = col("--blue"), brand = col("--brand"), green = col("--green"), red = col("--red"), purple = col("--purple");
+
+    const TH = +document.getElementById("s5TH").value;
+    const TC = +document.getElementById("s5TC").value;
+
+    // Normalized Carnot states (monatomic gamma=5/3, VA=1.0, VB=2.2)
+    const VA = 1.0, VB = 2.2;
+    const ratioAd = Math.pow(TH / TC, 1.5); // (TH/TC)^(3/2)
+    const VC = VB * ratioAd, VD = VA * ratioAd;
+    const pA = TH / VA, pB = TH / VB, pC = TC / VC, pD = TC / VD;
+
+    // LEFT: p-V Diagram
+    const gx1 = 42, gy1 = 46, gw1 = 295, gh1 = 300;
+    g5.fillStyle = col("--panel"); g5.strokeStyle = line; g5.lineWidth = 1.5;
+    g5.fillRect(gx1, gy1, gw1, gh1); g5.strokeRect(gx1, gy1, gw1, gh1);
+    const toX1 = v => gx1 + 14 + ((v - VA*0.6) / (VC*1.12 - VA*0.6)) * (gw1 - 24);
+    const toY1 = p => gy1 + gh1 - 14 - (p / (pA*1.12)) * (gh1 - 28);
+
+    // Fill Carnot p-V loop
+    g5.fillStyle = "rgba(5,150,105,0.20)";
+    g5.beginPath();
+    for(let i=0;i<=24;i++){ const v=VA+(VB-VA)*i/24; g5.lineTo(toX1(v), toY1(TH/v)); }
+    for(let i=0;i<=24;i++){ const v=VB+(VC-VB)*i/24; g5.lineTo(toX1(v), toY1(pB*Math.pow(VB/v,5/3))); }
+    for(let i=0;i<=24;i++){ const v=VC+(VD-VC)*i/24; g5.lineTo(toX1(v), toY1(TC/v)); }
+    for(let i=0;i<=24;i++){ const v=VD+(VA-VD)*i/24; g5.lineTo(toX1(v), toY1(pD*Math.pow(VD/v,5/3))); }
+    g5.closePath(); g5.fill();
+
+    // Draw 4 legs color-coded
+    const drawLeg = (fn, color) => {
+      g5.strokeStyle = color; g5.lineWidth = 3.2; g5.beginPath();
+      for(let i=0;i<=24;i++){ const pt=fn(i/24); i===0?g5.moveTo(toX1(pt.v),toY1(pt.p)):g5.lineTo(toX1(pt.v),toY1(pt.p)); }
+      g5.stroke();
+    };
+    const fAB = t => { const v=VA+(VB-VA)*t; return {v, p:TH/v}; };
+    const fBC = t => { const v=VB+(VC-VB)*t; return {v, p:pB*Math.pow(VB/v,5/3)}; };
+    const fCD = t => { const v=VC+(VD-VC)*t; return {v, p:TC/v}; };
+    const fDA = t => { const v=VD+(VA-VD)*t; return {v, p:pD*Math.pow(VD/v,5/3)}; };
+    drawLeg(fAB, red); drawLeg(fBC, purple); drawLeg(fCD, blue); drawLeg(fDA, purple);
+
+    // RIGHT: T-S Diagram
+    const gx2 = 385, gy2 = 46, gw2 = 295, gh2 = 300;
+    g5.fillStyle = col("--panel"); g5.strokeStyle = line; g5.lineWidth = 1.5;
+    g5.fillRect(gx2, gy2, gw2, gh2); g5.strokeRect(gx2, gy2, gw2, gh2);
+    const s1X = gx2 + 65, s2X = gx2 + gw2 - 50;
+    const toY2 = T => gy2 + gh2 - 18 - (T / 1300) * (gh2 - 36);
+    const yH = toY2(TH), yC = toY2(TC);
+
+    g5.fillStyle = "rgba(5,150,105,0.20)";
+    g5.fillRect(s1X, yH, s2X - s1X, yC - yH);
+    g5.lineWidth = 3.2;
+    g5.strokeStyle = red; g5.beginPath(); g5.moveTo(s1X, yH); g5.lineTo(s2X, yH); g5.stroke();
+    g5.strokeStyle = purple; g5.beginPath(); g5.moveTo(s2X, yH); g5.lineTo(s2X, yC); g5.stroke();
+    g5.strokeStyle = blue; g5.beginPath(); g5.moveTo(s2X, yC); g5.lineTo(s1X, yC); g5.stroke();
+    g5.strokeStyle = purple; g5.beginPath(); g5.moveTo(s1X, yC); g5.lineTo(s1X, yH); g5.stroke();
+
+    // Synchronized marker
+    const stIdx = Math.floor(s5Phase * 4), f = (s5Phase * 4) - stIdx;
+    const pvPt = [fAB, fBC, fCD, fDA][stIdx](f);
+    let tsX, tsY, stageMsg;
+    if(stIdx===0){ tsX=s1X+(s2X-s1X)*f; tsY=yH; stageMsg="Stage 1 (A→B): Isothermal Expansion at T_H — Absorbs Q_H, ΔS > 0"; }
+    else if(stIdx===1){ tsX=s2X; tsY=yH+(yC-yH)*f; stageMsg="Stage 2 (B→C): Adiabatic Expansion (T_H → T_C) — Insulated, ΔQ = 0, ΔS = 0"; }
+    else if(stIdx===2){ tsX=s2X-(s2X-s1X)*f; tsY=yC; stageMsg="Stage 3 (C→D): Isothermal Compression at T_C — Releases Q_C, ΔS < 0"; }
+    else { tsX=s1X; tsY=yC-(yC-yH)*f; stageMsg="Stage 4 (D→A): Adiabatic Compression (T_C → T_H) — Insulated, ΔQ = 0, ΔS = 0"; }
+
+    // Draw markers & labels
+    [[toX1(pvPt.v), toY1(pvPt.p)], [tsX, tsY]].forEach(([x,y]) => {
+      g5.fillStyle = green; g5.beginPath(); g5.arc(x, y, 7.5, 0, Math.PI*2); g5.fill();
+      g5.strokeStyle = "#fff"; g5.lineWidth = 2; g5.stroke();
+    });
+
+    g5.fillStyle = ink; g5.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g5.fillText("p–V Diagram (Curved Loop)", gx1 + 10, gy1 - 12);
+    g5.fillText("T–S Diagram (Exact Rectangle!)", gx2 + 10, gy2 - 12);
+    g5.fillText("A", toX1(VA)-12, toY1(pA)-6); g5.fillText("B", toX1(VB)+6, toY1(pB)-6);
+    g5.fillText("C", toX1(VC)+6, toY1(pC)+10); g5.fillText("D", toX1(VD)-14, toY1(pD)+12);
+    g5.fillText("A", s1X-16, yH+4); g5.fillText("B", s2X+8, yH+4);
+    g5.fillText("C", s2X+8, yC+4); g5.fillText("D", s1X-16, yC+4);
+    g5.fillStyle = red; g5.fillText(`T_H`, gx2+12, yH+4);
+    g5.fillStyle = blue; g5.fillText(`T_C`, gx2+12, yC+4);
+    g5.fillStyle = ink; g5.font = "700 13px Atkinson Hyperlegible, sans-serif";
+    g5.fillText(stageMsg, 42, H - 22);
+  }
+
+  // =========================================================================
+  // STATION 6: GUIDED -> SOLO IB PRACTICE (10 QUESTIONS)
+  // =========================================================================
+  const c6 = document.getElementById("c6"), g6 = c6.getContext("2d");
+  const Qs = [
+    { id:1, lvl:1, tag:"Level 1 · Obj 5 (Entropy)", prompt:"600 J of thermal energy is transferred reversibly into a melting ice bath at 273 K. Calculate the entropy change ΔS of the ice bath.",
+      steps:[{lbl:"ΔS = ΔQ / T = 600 / 273 =", ans:2.20, tol:0.08, unit:"J K⁻¹"}],
+      hint:"Use ΔS = ΔQ / T with T in Kelvin (273 K). Positive because heat enters.", draw:"entropy" },
+    { id:2, lvl:1, tag:"Level 1 · Obj 7 (Adiabatic p)", prompt:"An ideal monatomic gas expands adiabatically from p₁ = 750 kPa, V₁ = 1.8 L to V₂ = 4.2 L. Find the new pressure p₂ (in kPa).",
+      steps:[{lbl:"Ratio (V₁ / V₂)^(5/3) =", ans:0.244, tol:0.015, unit:""},{lbl:"p₂ = 750 × (1.8/4.2)^(5/3) =", ans:183, tol:5, unit:"kPa"}],
+      hint:"p₁V₁^(5/3) = p₂V₂^(5/3) ⇒ p₂ = p₁ (V₁/V₂)^(5/3).", draw:"adiab" },
+    { id:3, lvl:1, tag:"Level 1 · Obj 10 (Carnot η)", prompt:"A Carnot engine operates between a hot reservoir at 600 K and a cold reservoir at 300 K. Calculate its maximum efficiency η_C (as a %).",
+      steps:[{lbl:"T_C / T_H = 300 / 600 =", ans:0.50, tol:0.02, unit:""},{lbl:"η_C = (1 − T_C/T_H) × 100 =", ans:50, tol:1, unit:"%"}],
+      hint:"η_C = 1 − T_C / T_H. Multiply by 100 for percentage.", draw:"carnot" },
+    { id:4, lvl:2, tag:"Level 2 · Obj 7 (Adiabatic T)", prompt:"A monatomic gas at T₁ = 590 K and V₁ = 3.1 L is compressed adiabatically to V₂ = 2.1 L. Calculate the new temperature T₂ (in K).",
+      steps:[{lbl:"T₂ = T₁ (V₁ / V₂)^(2/3) =", ans:765, tol:10, unit:"K"}],
+      hint:"Use T₁V₁^(2/3) = T₂V₂^(2/3). Compression heats the gas, so T₂ > 590 K!", draw:"adiabComp" },
+    { id:5, lvl:2, tag:"Level 2 · Obj 8 & 9 (Engine Cycle)", prompt:"A heat engine runs a rectangular p–V cycle between p = 200 kPa and 500 kPa, and V = 2.0 L and 6.0 L. If Q_H = 6.0 kJ per cycle, find (a) net work W_out (kJ) and (b) efficiency η (%).",
+      steps:[{lbl:"W_out = Δp × ΔV =", ans:1.20, tol:0.05, unit:"kJ"},{lbl:"η = (W_out / Q_H) × 100 =", ans:20, tol:0.8, unit:"%"}],
+      hint:"Δp = 300 kPa, ΔV = 4.0 L = 4.0×10⁻³ m³ ⇒ W_out = 1200 J = 1.20 kJ.", draw:"rect" },
+    { id:6, lvl:2, tag:"Level 2 · Obj 5 (Microstates)", prompt:"5 distinguishable gas particles are initially in Compartment 1. The partition is removed so they can occupy either of 2 equal compartments. Find Ω₂ and ΔS (in 10⁻²³ J K⁻¹).",
+      steps:[{lbl:"Ω₂ = 2⁵ =", ans:32, tol:0.1, unit:""},{lbl:"ΔS = 5 × 1.38 × ln(2) =", ans:4.78, tol:0.15, unit:"×10⁻²³ J K⁻¹"}],
+      hint:"Ω₂ = 2^N and ΔS = N k_B ln 2.", draw:"micro" },
+    { id:7, lvl:3, tag:"Level 3 · Obj 10 (2nd Law Check)", prompt:"An engineer claims an engine between 500 K and 300 K absorbs Q_H = 100 kJ and rejects Q_C = 25 kJ. Find the claimed efficiency η (%) and the Carnot limit η_C (%).",
+      steps:[{lbl:"Claimed η (%) =", ans:75, tol:1, unit:"%"},{lbl:"Carnot max η_C (%) =", ans:40, tol:1, unit:"%"}],
+      hint:"η = 1 − 25/100 = 75%, while η_C = 1 − 300/500 = 40%. Since 75% > 40%, the engine is IMPOSSIBLE!", draw:"carnot" },
+    { id:8, lvl:3, tag:"Level 3 · Obj 8 (Triangular Cycle)", prompt:"A triangular heat engine cycle has base from V = 2.0 L to 8.0 L and height from p = 100 kPa to 500 kPa. Calculate the net work output ΔW_out per cycle (in kJ).",
+      steps:[{lbl:"ΔW_out = ½ × base × height =", ans:1.20, tol:0.05, unit:"kJ"}],
+      hint:"Area of triangle = ½ × (6.0 × 10⁻³ m³) × (400 × 10³ Pa) = 1200 J = 1.20 kJ.", draw:"tri" },
+    { id:9, lvl:3, tag:"Level 3 · Obj 6 & 7 (Adiabatic Work)", prompt:"2.0 mol of a monatomic ideal gas expands adiabatically and cools from 500 K to 340 K. Calculate the work done BY the gas (in kJ). (R = 8.31 J mol⁻¹ K⁻¹)",
+      steps:[{lbl:"W = −ΔU = −(3/2) n R ΔT =", ans:3.99, tol:0.12, unit:"kJ"}],
+      hint:"Q = 0 ⇒ W = −ΔU = −1.5 × 2.0 × 8.31 × (340 − 500) = +3989 J ≈ 3.99 kJ.", draw:"adiab" },
+    { id:10, lvl:3, tag:"Level 3 · Obj 10 (Carnot Power)", prompt:"A Carnot engine runs between 527 °C and 27 °C, absorbing 800 J per cycle at 25 cycles per second. Calculate its maximum mechanical power output (in kW).",
+      steps:[{lbl:"Power P = f × η_C × Q_H =", ans:12.5, tol:0.4, unit:"kW"}],
+      hint:"Convert to Kelvin! T_H = 800 K, T_C = 300 K ⇒ η_C = 1 − 300/800 = 0.625. W/cycle = 500 J. P = 500 × 25 = 12 500 W = 12.5 kW.", draw:"carnot" }
+  ];
+
+  const solvedQ = new Set();
+  let curQ = 0;
+  const qSeg = document.getElementById("s6QSeg");
+  Qs.forEach((q,i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = `Q${q.id}`;
+    b.setAttribute("aria-checked", i===0 ? "true" : "false");
+    b.addEventListener("click", () => { curQ = i; renderQ(); });
+    qSeg.appendChild(b);
+  });
+
+  function renderQ(){
+    const q = Qs[curQ];
+    [...qSeg.children].forEach((b,i) => {
+      b.setAttribute("aria-checked", i===curQ?"true":"false");
+      b.classList.toggle("q-done", solvedQ.has(i));
+    });
+    const box = document.getElementById("s6QuestionBox");
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <span class="badge ${q.lvl===1?'blue':q.lvl===2?'amber':'purple'}">${q.tag}</span>
+        <span style="font-size:.84rem; color:var(--muted);">Question ${q.id} of 10</span>
+      </div>
+      <p style="margin:0 0 10px; font-weight:700;">${q.prompt}</p>
+      <div id="s6Inputs"></div>
+      <div class="btns">
+        <button class="btn green sm" id="s6CheckBtn" type="button">Check Answer</button>
+        <button class="btn ghost sm" id="s6HintBtn" type="button">Show Method / Hint</button>
+      </div>
+      <div class="feedback" id="s6Fb"></div>
+    `;
+    const inpWrap = document.getElementById("s6Inputs");
+    q.steps.forEach((st, idx) => {
+      const row = document.createElement("div");
+      row.className = "calc-row";
+      row.innerHTML = `<span>${st.lbl}</span><input type="number" step="any" class="calc-input" id="s6In${idx}" placeholder="?"><span>${st.unit}</span>`;
+      inpWrap.appendChild(row);
+    });
+    document.getElementById("s6CheckBtn").addEventListener("click", () => {
+      let allOk = true;
+      q.steps.forEach((st, idx) => {
+        const el = document.getElementById(`s6In${idx}`);
+        const val = parseFloat(el.value);
+        const ok = !isNaN(val) && Math.abs(val - st.ans) <= st.tol;
+        el.classList.toggle("ok", ok); el.classList.toggle("bad", !ok);
+        if(!ok) allOk = false;
+      });
+      const fb = document.getElementById("s6Fb");
+      if(allOk){
+        fb.className = "feedback ok"; fb.textContent = "✓ Spot on! Exact IB DP HL method.";
+        solvedQ.add(curQ);
+        document.getElementById("s6SolvedCount").textContent = `${solvedQ.size} / 10`;
+        if(solvedQ.size >= 5){ markDone(5); document.getElementById("s6UnlockLbl").textContent = "Unlocked ✓"; }
+        [...qSeg.children][curQ].classList.add("q-done");
+      } else {
+        fb.className = "feedback bad"; fb.textContent = "Not quite — check units (K, m³, kJ) or click Show Method / Hint.";
+      }
+    });
+    document.getElementById("s6HintBtn").addEventListener("click", () => {
+      const fb = document.getElementById("s6Fb");
+      fb.className = "feedback"; fb.style.color = "var(--blue)";
+      fb.textContent = "Hint: " + q.hint;
+    });
+    drawS6();
+  }
+
+  function drawS6(){
+    const W = c6.width, H = c6.height;
+    g6.clearRect(0,0,W,H);
+    g6.fillStyle = col("--soft"); g6.fillRect(0,0,W,H);
+    const ink = col("--ink"), blue = col("--blue"), brand = col("--brand"), green = col("--green"), red = col("--red");
+    const q = Qs[curQ];
+
+    g6.fillStyle = col("--panel"); g6.strokeStyle = col("--line"); g6.lineWidth = 1.5;
+    g6.fillRect(24, 18, W-48, H-36); g6.strokeRect(24, 18, W-48, H-36);
+    g6.fillStyle = ink; g6.font = "700 14px Atkinson Hyperlegible, sans-serif";
+
+    if(q.draw === "adiab" || q.draw === "adiabComp"){
+      g6.strokeStyle = ink; g6.lineWidth = 2;
+      g6.beginPath(); g6.moveTo(110, 45); g6.lineTo(110, 220); g6.lineTo(580, 220); g6.stroke();
+      g6.strokeStyle = brand; g6.lineWidth = 3.5;
+      g6.beginPath();
+      for(let i=0;i<=40;i++){ const t=i/40, x=170+t*320, y=65+Math.pow(t,0.65)*135; i===0?g6.moveTo(x,y):g6.lineTo(x,y); }
+      g6.stroke();
+      g6.fillStyle = brand; g6.fillText(q.draw==="adiab" ? "Adiabatic Expansion (pV⁵/³ = const, T drops)" : "Adiabatic Compression (T rises!)", 215, 62);
+      g6.fillStyle = ink; g6.fillText("p", 90, 58); g6.fillText("V", 590, 225);
+    } else if(q.draw === "rect" || q.draw === "tri"){
+      g6.strokeStyle = ink; g6.lineWidth = 2;
+      g6.beginPath(); g6.moveTo(110, 45); g6.lineTo(110, 220); g6.lineTo(580, 220); g6.stroke();
+      g6.fillStyle = "rgba(5,150,105,0.22)"; g6.strokeStyle = green; g6.lineWidth = 3;
+      g6.beginPath();
+      if(q.draw === "rect"){ g6.rect(190, 75, 290, 110); }
+      else { g6.moveTo(190, 190); g6.lineTo(190, 70); g6.lineTo(500, 190); g6.closePath(); }
+      g6.fill(); g6.stroke();
+      g6.fillStyle = ink; g6.fillText("Enclosed Area = ΔW_out", 255, 145);
+      g6.fillText("p", 90, 58); g6.fillText("V", 590, 225);
+    } else if(q.draw === "carnot"){
+      g6.fillStyle = "rgba(220,38,38,0.16)"; g6.strokeStyle = red; g6.lineWidth = 2;
+      g6.fillRect(100, 55, 130, 150); g6.strokeRect(100, 55, 130, 150);
+      g6.fillStyle = red; g6.fillText("Hot T_H", 135, 134);
+      g6.fillStyle = "rgba(37,99,235,0.16)"; g6.strokeStyle = blue;
+      g6.fillRect(470, 55, 130, 150); g6.strokeRect(470, 55, 130, 150);
+      g6.fillStyle = blue; g6.fillText("Cold T_C", 504, 134);
+      g6.strokeStyle = green; g6.lineWidth = 3;
+      g6.beginPath(); g6.arc(350, 130, 42, 0, Math.PI*2); g6.stroke();
+      g6.fillStyle = ink; g6.fillText("Carnot", 327, 134);
+    } else {
+      g6.fillStyle = blue; g6.fillText("Entropy: ΔS = ΔQ / T   and   ΔS = k_B ln(Ω₂ / Ω₁) = N k_B ln(V₂ / V₁)", 115, 138);
+    }
+  }
+
+  function drawAll(){
+    if(activeIdx === 0) drawS1();
+    if(activeIdx === 1) drawS2();
+    if(activeIdx === 2) drawS3();
+    if(activeIdx === 3) drawS4();
+    if(activeIdx === 4) drawS5();
+    if(activeIdx === 5) drawS6();
+  }
+
+  function tick(){
+    if(activeIdx === 0 || activeIdx === 1 || activeIdx === 3 || activeIdx === 4){
+      drawAll();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // Init
+  initS1Parts();
+  updateS2UI();
+  updateS3();
+  updateS4UI();
+  updateS5UI();
+  renderQ();
+  showTab(0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
